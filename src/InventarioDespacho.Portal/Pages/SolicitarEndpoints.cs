@@ -467,7 +467,7 @@ public static class SolicitarEndpoints
         // usuario, reemplaza el link "Ver estado" que había antes.
         var successItems = successes.Select(s => $$"""
             <li data-code="{{PortalLayout.Html(s.TrackingCode)}}">
-                <strong>{{PortalLayout.Html(s.Label)}}</strong> — {{s.Quantity.ToString("0.##")}}
+                <strong>{{PortalLayout.Html(s.Label)}}</strong> — {{s.Quantity.ToString("0.############################")}}
                 <div style="margin-top:8px;">
                     <span class="gac-status-badge gac-status-pendiente" data-badge>{{T("StatusPendiente")}}</span>
                 </div>

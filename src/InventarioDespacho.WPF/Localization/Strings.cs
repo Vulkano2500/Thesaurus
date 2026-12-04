@@ -31,7 +31,6 @@ public class Strings : INotifyPropertyChanged
             ["AppTitle"] = "Thesaurus GAC",
             ["NavDashboard"] = "Dashboard",
             ["NavComparison"] = "Comparación",
-            ["NavPrediction"] = "Predicción",
             ["NavCalendar"] = "Calendario",
             ["NavReports"] = "Reportes",
             ["NavInventory"] = "Inventario",
@@ -250,19 +249,6 @@ public class Strings : INotifyPropertyChanged
             ["ComparisonTrendNoVariation"] = "Sin variación",
             ["ComparisonTrendInsufficientHistory"] = "Sin historial suficiente para calcular variación",
 
-            ["PredictionTitle"] = "Predicción de agotamiento",
-            ["PredictionPeriodDaysLabel"] = "Período de análisis (días)",
-            ["PredictionCalculateButton"] = "Calcular",
-            ["PredictionInvalidPeriodError"] = "El período de análisis debe ser un número entero de días, mayor que cero.",
-            ["PredictionAnalyzedOverPrefix"] = "Analizado sobre los últimos ",
-            ["PredictionDaysSuffix"] = " días",
-            ["PredictionAvailableStockLabel"] = "Stock disponible",
-            ["PredictionAverageDailyConsumptionLabel"] = "Consumo promedio diario",
-            ["PredictionPerDaySuffix"] = "/día",
-            ["PredictionTrendLabel"] = "Tendencia: ",
-            ["PredictionEstimatedDepletionPrefix"] = "Se estima agotamiento en ",
-            ["PredictionDaysPeriodSuffix"] = " días.",
-            ["PredictionEstimatedDateLabel"] = "Fecha estimada: ",
 
             ["CalendarTitle"] = "Calendario de consumo",
             ["CalendarWeekdayMon"] = "Lun",
@@ -273,10 +259,8 @@ public class Strings : INotifyPropertyChanged
             ["CalendarWeekdaySat"] = "Sáb",
             ["CalendarWeekdaySun"] = "Dom",
             ["CalendarMovementsSuffix"] = " mov.",
-            ["CalendarDepletionWarning"] = "⚠ Agotamiento estimado",
             ["CalendarExpiringToday"] = "⏰ Vence hoy",
             ["CalendarMovementsCountSuffix"] = " movimientos de consumo",
-            ["CalendarEstimatedDepletionTitle"] = "Agotamiento estimado",
             ["CalendarExpiringTitle"] = "Vencen este día",
             ["CalendarByCategoryTitle"] = "Por categoría",
             ["CalendarByProductTitle"] = "Por producto",
@@ -288,10 +272,8 @@ public class Strings : INotifyPropertyChanged
             ["ReportsCategoryHistoryOnlyLabel"] = "Categoría (solo Historial)",
             ["ReportsProductHistoryOnlyLabel"] = "Producto (solo Historial)",
             ["ReportsPersonHistoryOnlyLabel"] = "Persona (solo Historial)",
-            ["ReportsMaxDaysLabel"] = "Días máx. (solo Próx. a agotarse)",
             ["ReportsTotalSpendLabel"] = "Gasto total del período: ",
             ["ReportsDateRangeError"] = "La fecha inicial no puede ser posterior a la fecha final.",
-            ["ReportsInvalidThresholdError"] = "El umbral de días debe ser un número entero mayor que cero.",
             ["ReportOptionHistory"] = "Historial de movimientos",
             ["ReportOptionByCategory"] = "Consumo por categoría",
             ["ReportOptionByProduct"] = "Consumo por producto",
@@ -299,7 +281,6 @@ public class Strings : INotifyPropertyChanged
             ["ReportOptionEvolution"] = "Evolución del consumo",
             ["ReportOptionIncreases"] = "Productos con mayor aumento",
             ["ReportOptionDecreases"] = "Productos con mayor disminución",
-            ["ReportOptionNearDepletion"] = "Productos próximos a agotarse",
             ["ReportOptionPurchases"] = "Compras",
             ["ReportOptionSpend"] = "Gastos por categoría",
 
@@ -427,7 +408,6 @@ public class Strings : INotifyPropertyChanged
             ["AppTitle"] = "Thesaurus GAC",
             ["NavDashboard"] = "Painel",
             ["NavComparison"] = "Comparação",
-            ["NavPrediction"] = "Previsão",
             ["NavCalendar"] = "Calendário",
             ["NavReports"] = "Relatórios",
             ["NavInventory"] = "Inventário",
@@ -640,19 +620,6 @@ public class Strings : INotifyPropertyChanged
             ["ComparisonTrendNoVariation"] = "Sem variação",
             ["ComparisonTrendInsufficientHistory"] = "Histórico insuficiente para calcular a variação",
 
-            ["PredictionTitle"] = "Previsão de esgotamento",
-            ["PredictionPeriodDaysLabel"] = "Período de análise (dias)",
-            ["PredictionCalculateButton"] = "Calcular",
-            ["PredictionInvalidPeriodError"] = "O período de análise deve ser um número inteiro de dias, maior que zero.",
-            ["PredictionAnalyzedOverPrefix"] = "Analisado nos últimos ",
-            ["PredictionDaysSuffix"] = " dias",
-            ["PredictionAvailableStockLabel"] = "Estoque disponível",
-            ["PredictionAverageDailyConsumptionLabel"] = "Consumo médio diário",
-            ["PredictionPerDaySuffix"] = "/dia",
-            ["PredictionTrendLabel"] = "Tendência: ",
-            ["PredictionEstimatedDepletionPrefix"] = "Estima-se esgotamento em ",
-            ["PredictionDaysPeriodSuffix"] = " dias.",
-            ["PredictionEstimatedDateLabel"] = "Data estimada: ",
 
             ["CalendarTitle"] = "Calendário de consumo",
             ["CalendarWeekdayMon"] = "Seg",
@@ -663,10 +630,8 @@ public class Strings : INotifyPropertyChanged
             ["CalendarWeekdaySat"] = "Sáb",
             ["CalendarWeekdaySun"] = "Dom",
             ["CalendarMovementsSuffix"] = " mov.",
-            ["CalendarDepletionWarning"] = "⚠ Esgotamento estimado",
             ["CalendarExpiringToday"] = "⏰ Vence hoje",
             ["CalendarMovementsCountSuffix"] = " movimentações de consumo",
-            ["CalendarEstimatedDepletionTitle"] = "Esgotamento estimado",
             ["CalendarExpiringTitle"] = "Vencem neste dia",
             ["CalendarByCategoryTitle"] = "Por categoria",
             ["CalendarByProductTitle"] = "Por produto",
@@ -678,10 +643,8 @@ public class Strings : INotifyPropertyChanged
             ["ReportsCategoryHistoryOnlyLabel"] = "Categoria (somente Histórico)",
             ["ReportsProductHistoryOnlyLabel"] = "Produto (somente Histórico)",
             ["ReportsPersonHistoryOnlyLabel"] = "Pessoa (somente Histórico)",
-            ["ReportsMaxDaysLabel"] = "Dias máx. (somente Próx. a esgotar)",
             ["ReportsTotalSpendLabel"] = "Gasto total do período: ",
             ["ReportsDateRangeError"] = "A data inicial não pode ser posterior à data final.",
-            ["ReportsInvalidThresholdError"] = "O limite de dias deve ser um número inteiro maior que zero.",
             ["ReportOptionHistory"] = "Histórico de movimentações",
             ["ReportOptionByCategory"] = "Consumo por categoria",
             ["ReportOptionByProduct"] = "Consumo por produto",
@@ -689,7 +652,6 @@ public class Strings : INotifyPropertyChanged
             ["ReportOptionEvolution"] = "Evolução do consumo",
             ["ReportOptionIncreases"] = "Produtos com maior aumento",
             ["ReportOptionDecreases"] = "Produtos com maior diminuição",
-            ["ReportOptionNearDepletion"] = "Produtos próximos de esgotar",
             ["ReportOptionPurchases"] = "Compras",
             ["ReportOptionSpend"] = "Gastos por categoria",
 
@@ -865,7 +827,6 @@ public class Strings : INotifyPropertyChanged
     public string AppTitle => Get(nameof(AppTitle));
     public string NavDashboard => Get(nameof(NavDashboard));
     public string NavComparison => Get(nameof(NavComparison));
-    public string NavPrediction => Get(nameof(NavPrediction));
     public string NavCalendar => Get(nameof(NavCalendar));
     public string NavReports => Get(nameof(NavReports));
     public string NavInventory => Get(nameof(NavInventory));
@@ -1075,19 +1036,6 @@ public class Strings : INotifyPropertyChanged
     public string ComparisonPeriodMonth => Get(nameof(ComparisonPeriodMonth));
     public string ComparisonPeriodYear => Get(nameof(ComparisonPeriodYear));
 
-    public string PredictionTitle => Get(nameof(PredictionTitle));
-    public string PredictionPeriodDaysLabel => Get(nameof(PredictionPeriodDaysLabel));
-    public string PredictionCalculateButton => Get(nameof(PredictionCalculateButton));
-    public string PredictionInvalidPeriodError => Get(nameof(PredictionInvalidPeriodError));
-    public string PredictionAnalyzedOverPrefix => Get(nameof(PredictionAnalyzedOverPrefix));
-    public string PredictionDaysSuffix => Get(nameof(PredictionDaysSuffix));
-    public string PredictionAvailableStockLabel => Get(nameof(PredictionAvailableStockLabel));
-    public string PredictionAverageDailyConsumptionLabel => Get(nameof(PredictionAverageDailyConsumptionLabel));
-    public string PredictionPerDaySuffix => Get(nameof(PredictionPerDaySuffix));
-    public string PredictionTrendLabel => Get(nameof(PredictionTrendLabel));
-    public string PredictionEstimatedDepletionPrefix => Get(nameof(PredictionEstimatedDepletionPrefix));
-    public string PredictionDaysPeriodSuffix => Get(nameof(PredictionDaysPeriodSuffix));
-    public string PredictionEstimatedDateLabel => Get(nameof(PredictionEstimatedDateLabel));
 
     public string CalendarTitle => Get(nameof(CalendarTitle));
     public string CalendarWeekdayMon => Get(nameof(CalendarWeekdayMon));
@@ -1098,10 +1046,8 @@ public class Strings : INotifyPropertyChanged
     public string CalendarWeekdaySat => Get(nameof(CalendarWeekdaySat));
     public string CalendarWeekdaySun => Get(nameof(CalendarWeekdaySun));
     public string CalendarMovementsSuffix => Get(nameof(CalendarMovementsSuffix));
-    public string CalendarDepletionWarning => Get(nameof(CalendarDepletionWarning));
     public string CalendarExpiringToday => Get(nameof(CalendarExpiringToday));
     public string CalendarMovementsCountSuffix => Get(nameof(CalendarMovementsCountSuffix));
-    public string CalendarEstimatedDepletionTitle => Get(nameof(CalendarEstimatedDepletionTitle));
     public string CalendarExpiringTitle => Get(nameof(CalendarExpiringTitle));
     public string CalendarByCategoryTitle => Get(nameof(CalendarByCategoryTitle));
     public string CalendarByProductTitle => Get(nameof(CalendarByProductTitle));
@@ -1113,10 +1059,8 @@ public class Strings : INotifyPropertyChanged
     public string ReportsCategoryHistoryOnlyLabel => Get(nameof(ReportsCategoryHistoryOnlyLabel));
     public string ReportsProductHistoryOnlyLabel => Get(nameof(ReportsProductHistoryOnlyLabel));
     public string ReportsPersonHistoryOnlyLabel => Get(nameof(ReportsPersonHistoryOnlyLabel));
-    public string ReportsMaxDaysLabel => Get(nameof(ReportsMaxDaysLabel));
     public string ReportsTotalSpendLabel => Get(nameof(ReportsTotalSpendLabel));
     public string ReportsDateRangeError => Get(nameof(ReportsDateRangeError));
-    public string ReportsInvalidThresholdError => Get(nameof(ReportsInvalidThresholdError));
     public string ReportOptionHistory => Get(nameof(ReportOptionHistory));
     public string ReportOptionByCategory => Get(nameof(ReportOptionByCategory));
     public string ReportOptionByProduct => Get(nameof(ReportOptionByProduct));
@@ -1124,7 +1068,6 @@ public class Strings : INotifyPropertyChanged
     public string ReportOptionEvolution => Get(nameof(ReportOptionEvolution));
     public string ReportOptionIncreases => Get(nameof(ReportOptionIncreases));
     public string ReportOptionDecreases => Get(nameof(ReportOptionDecreases));
-    public string ReportOptionNearDepletion => Get(nameof(ReportOptionNearDepletion));
     public string ReportOptionPurchases => Get(nameof(ReportOptionPurchases));
     public string ReportOptionSpend => Get(nameof(ReportOptionSpend));
 

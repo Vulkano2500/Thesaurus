@@ -26,7 +26,7 @@ public partial class ConsumptionLineItem : ObservableObject
     // refresco más fino queda para una fase posterior si hace falta.
     public string AvailableStockLabel => SelectedProduct is null
         ? string.Empty
-        : $"{Strings.Instance.ConsumptionAvailablePrefix}{SelectedProduct.CurrentStock} {SelectedProduct.UnitAbbreviation}";
+        : $"{Strings.Instance.ConsumptionAvailablePrefix}{SelectedProduct.CurrentStock:0.############################} {SelectedProduct.UnitAbbreviation}";
 
     partial void OnSelectedProductChanged(ProductStockDto? value)
     {

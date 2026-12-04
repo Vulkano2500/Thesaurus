@@ -21,14 +21,11 @@ public partial class MainViewModel : ViewModelBase
     private readonly SuppliersViewModel _suppliersViewModel;
     private readonly PurchasesViewModel _purchasesViewModel;
     private readonly ComparisonViewModel _comparisonViewModel;
-    private readonly PredictionViewModel _predictionViewModel;
     private readonly CalendarViewModel _calendarViewModel;
     private readonly ReportsViewModel _reportsViewModel;
     private readonly BackupViewModel _backupViewModel;
     private readonly SupplyRequestsViewModel _supplyRequestsViewModel;
     private readonly AssetUnitsViewModel _assetUnitsViewModel;
-    private readonly AssetCatalogViewModel _assetCatalogViewModel;
-    private readonly RemotePanelViewModel _remotePanelViewModel;
     private readonly SettingsViewModel _settingsViewModel;
 
     [ObservableProperty]
@@ -45,14 +42,11 @@ public partial class MainViewModel : ViewModelBase
         SuppliersViewModel suppliersViewModel,
         PurchasesViewModel purchasesViewModel,
         ComparisonViewModel comparisonViewModel,
-        PredictionViewModel predictionViewModel,
         CalendarViewModel calendarViewModel,
         ReportsViewModel reportsViewModel,
         BackupViewModel backupViewModel,
         SupplyRequestsViewModel supplyRequestsViewModel,
         AssetUnitsViewModel assetUnitsViewModel,
-        AssetCatalogViewModel assetCatalogViewModel,
-        RemotePanelViewModel remotePanelViewModel,
         SettingsViewModel settingsViewModel)
     {
         _dashboardViewModel = dashboardViewModel;
@@ -65,14 +59,11 @@ public partial class MainViewModel : ViewModelBase
         _suppliersViewModel = suppliersViewModel;
         _purchasesViewModel = purchasesViewModel;
         _comparisonViewModel = comparisonViewModel;
-        _predictionViewModel = predictionViewModel;
         _calendarViewModel = calendarViewModel;
         _reportsViewModel = reportsViewModel;
         _backupViewModel = backupViewModel;
         _supplyRequestsViewModel = supplyRequestsViewModel;
         _assetUnitsViewModel = assetUnitsViewModel;
-        _assetCatalogViewModel = assetCatalogViewModel;
-        _remotePanelViewModel = remotePanelViewModel;
         _settingsViewModel = settingsViewModel;
 
         // El Dashboard pasa a ser la pantalla de arranque (sección 13): es el
@@ -136,12 +127,6 @@ public partial class MainViewModel : ViewModelBase
         await _comparisonViewModel.EnsureLoadedAsync();
     }
 
-    [RelayCommand]
-    private async Task ShowPredictionAsync()
-    {
-        CurrentViewModel = _predictionViewModel;
-        await _predictionViewModel.EnsureLoadedAsync();
-    }
 
     [RelayCommand]
     private async Task ShowCalendarAsync()
@@ -192,19 +177,6 @@ public partial class MainViewModel : ViewModelBase
         await _assetUnitsViewModel.EnsureLoadedAsync();
     }
 
-    [RelayCommand]
-    private async Task ShowAssetCatalogAsync()
-    {
-        CurrentViewModel = _assetCatalogViewModel;
-        await _assetCatalogViewModel.EnsureLoadedAsync();
-    }
-
-    [RelayCommand]
-    private async Task ShowRemotePanelAsync()
-    {
-        CurrentViewModel = _remotePanelViewModel;
-        await _remotePanelViewModel.EnsureLoadedAsync();
-    }
 
     [RelayCommand]
     private async Task ShowSettingsAsync()

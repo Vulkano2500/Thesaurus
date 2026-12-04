@@ -101,14 +101,11 @@ public partial class App : System.Windows.Application
                     services.AddScoped<SuppliersViewModel>();
                     services.AddScoped<PurchasesViewModel>();
                     services.AddScoped<ComparisonViewModel>();
-                    services.AddScoped<PredictionViewModel>();
                     services.AddScoped<CalendarViewModel>();
                     services.AddScoped<ReportsViewModel>();
                     services.AddScoped<BackupViewModel>();
                     services.AddScoped<SupplyRequestsViewModel>();
                     services.AddScoped<AssetUnitsViewModel>();
-                    services.AddScoped<AssetCatalogViewModel>();
-                    services.AddScoped<RemotePanelViewModel>();
                     services.AddScoped<SettingsViewModel>();
                     services.AddScoped<MainWindow>();
                 })

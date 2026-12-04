@@ -27,14 +27,6 @@ public record ProductVariationDto(
     decimal? PercentageChange,
     string Trend);
 
-/// <summary>Producto cuya predicción de agotamiento (Fase 10) cae dentro del umbral de días consultado.</summary>
-public record NearDepletionDto(
-    string ProductName,
-    decimal CurrentStock,
-    string UnitAbbreviation,
-    int EstimatedDaysRemaining,
-    DateTime EstimatedDepletionDate);
-
 /// <summary>Gasto total del período, desglosado por categoría (sí es válido sumar: siempre es dinero).</summary>
 public record CategorySpendDto(string CategoryName, decimal TotalAmount);
 

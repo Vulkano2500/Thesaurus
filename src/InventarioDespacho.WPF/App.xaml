@@ -78,9 +78,6 @@
             <views:ComparisonView />
         </DataTemplate>
 
-        <DataTemplate DataType="{x:Type vm:PredictionViewModel}">
-            <views:PredictionView />
-        </DataTemplate>
 
         <DataTemplate DataType="{x:Type vm:CalendarViewModel}">
             <views:CalendarView />
@@ -102,13 +99,6 @@
             <views:AssetUnitsView />
         </DataTemplate>
 
-        <DataTemplate DataType="{x:Type vm:AssetCatalogViewModel}">
-            <views:AssetCatalogView />
-        </DataTemplate>
-
-        <DataTemplate DataType="{x:Type vm:RemotePanelViewModel}">
-            <views:RemotePanelView />
-        </DataTemplate>
 
         <DataTemplate DataType="{x:Type vm:SettingsViewModel}">
             <views:SettingsView />

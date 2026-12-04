@@ -85,10 +85,6 @@
                 </ComboBox>
             </StackPanel>
 
-            <StackPanel Grid.Column="6">
-                <TextBlock Text="{Binding Source={x:Static loc:Strings.Instance}, Path=ReportsMaxDaysLabel}" Margin="0,0,0,4" FontSize="11" Foreground="{DynamicResource Brush.TextMuted}" />
-                <TextBox Text="{Binding MaxDaysRemainingText, UpdateSourceTrigger=PropertyChanged}" Width="90" />
-            </StackPanel>
         </Grid>
 
         <StackPanel Grid.Row="3" Margin="0,0,0,8">
@@ -109,6 +105,7 @@
         <Border Grid.Row="4" Style="{StaticResource Card}" Padding="1">
             <DataGrid ItemsSource="{Binding Results}"
                   AutoGenerateColumns="True"
+                  AutoGeneratingColumn="OnAutoGeneratingColumn"
                   IsReadOnly="True"
                   SelectionMode="Single"
                   SelectionUnit="FullRow"

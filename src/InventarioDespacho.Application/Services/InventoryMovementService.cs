@@ -63,7 +63,7 @@ public class InventoryMovementService : IInventoryMovementService
         {
             return Result.Failure<MovementDto>(
                 $"No fue posible registrar el movimiento. Verifique el stock disponible e inténtelo nuevamente. " +
-                $"Disponible: {currentStock} {product.BaseUnit.Abbreviation}, solicitado: {form.Quantity} {product.BaseUnit.Abbreviation}.");
+                $"Disponible: {currentStock:0.############################} {product.BaseUnit.Abbreviation}, solicitado: {form.Quantity:0.############################} {product.BaseUnit.Abbreviation}.");
         }
 
         var movement = new InventoryMovement

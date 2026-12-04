@@ -71,7 +71,7 @@ public static class EstadoEndpoints
         }
 
         var quantityHtml = request.Quantity != 1
-            ? $""" ({T("EstadoQuantityLabel")}: {request.Quantity.ToString("0.##")}{(request.UnitAbbreviation is null ? "" : $" {PortalLayout.Html(request.UnitAbbreviation)}")})"""
+            ? $""" ({T("EstadoQuantityLabel")}: {request.Quantity.ToString("0.############################")}{(request.UnitAbbreviation is null ? "" : $" {PortalLayout.Html(request.UnitAbbreviation)}")})"""
             : string.Empty;
 
         var reviewedAtHtml = request.ReviewedAt is not null

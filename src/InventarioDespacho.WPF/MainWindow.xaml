@@ -124,12 +124,6 @@
                             </StackPanel>
                         </Button>
 
-                        <Button Style="{StaticResource NavButton}" Command="{Binding ShowPredictionCommand}">
-                            <StackPanel Orientation="Horizontal">
-                                <iconPacks:PackIconMaterial Kind="TrendingUp" Style="{StaticResource NavIcon}" />
-                                <TextBlock Text="{Binding Source={x:Static loc:Strings.Instance}, Path=NavPrediction}" Style="{StaticResource NavLabel}" />
-                            </StackPanel>
-                        </Button>
 
                         <Button Style="{StaticResource NavButton}" Command="{Binding ShowCalendarCommand}">
                             <StackPanel Orientation="Horizontal">
@@ -226,19 +220,6 @@
                             </StackPanel>
                         </Button>
 
-                        <Button Style="{StaticResource NavButton}" Command="{Binding ShowAssetCatalogCommand}">
-                            <StackPanel Orientation="Horizontal">
-                                <iconPacks:PackIconMaterial Kind="QrcodeScan" Style="{StaticResource NavIcon}" />
-                                <TextBlock Text="{Binding Source={x:Static loc:Strings.Instance}, Path=NavAssetCatalog}" Style="{StaticResource NavLabel}" />
-                            </StackPanel>
-                        </Button>
-
-                        <Button Style="{StaticResource NavButton}" Command="{Binding ShowRemotePanelCommand}">
-                            <StackPanel Orientation="Horizontal">
-                                <iconPacks:PackIconMaterial Kind="MonitorDashboard" Style="{StaticResource NavIcon}" />
-                                <TextBlock Text="{Binding Source={x:Static loc:Strings.Instance}, Path=NavRemotePanel}" Style="{StaticResource NavLabel}" />
-                            </StackPanel>
-                        </Button>
 
                         <Border Height="1" Background="#20FFFFFF" Margin="16,10" />
 

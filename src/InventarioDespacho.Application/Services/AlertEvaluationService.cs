@@ -59,8 +59,8 @@ public class AlertEvaluationService
         }
 
         var message = targetType == AlertType.Agotado
-            ? $"{product.Name} está agotado (stock actual: {currentStock} {product.BaseUnit?.Abbreviation}.)."
-            : $"{product.Name} tiene stock bajo: {currentStock} {product.BaseUnit?.Abbreviation} (mínimo configurado: {product.MinStock}).";
+            ? $"{product.Name} está agotado (stock actual: {currentStock:0.############################} {product.BaseUnit?.Abbreviation}.)."
+            : $"{product.Name} tiene stock bajo: {currentStock:0.############################} {product.BaseUnit?.Abbreviation} (mínimo configurado: {product.MinStock:0.############################}).";
 
         var newAlert = new AlertLog
         {

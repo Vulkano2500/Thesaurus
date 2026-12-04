@@ -76,9 +76,9 @@
                     </DataGridTextColumn.Binding>
                 </DataGridTextColumn>
                 <DataGridTextColumn Header="{Binding Source={x:Static loc:Strings.Instance}, Path=ProductsColumnType}" Binding="{Binding ProductType}" Width="Auto" />
-                <DataGridTextColumn Header="{Binding Source={x:Static loc:Strings.Instance}, Path=ProductsColumnMin}" Binding="{Binding MinStock}" Width="Auto" />
-                <DataGridTextColumn Header="{Binding Source={x:Static loc:Strings.Instance}, Path=ProductsColumnRecommended}" Binding="{Binding RecommendedStock}" Width="Auto" />
-                <DataGridTextColumn Header="{Binding Source={x:Static loc:Strings.Instance}, Path=ProductsColumnMax}" Binding="{Binding MaxStock}" Width="Auto" />
+                <DataGridTextColumn Header="{Binding Source={x:Static loc:Strings.Instance}, Path=ProductsColumnMin}" Binding="{Binding MinStock, StringFormat={}{0:0.############################}}" Width="Auto" />
+                <DataGridTextColumn Header="{Binding Source={x:Static loc:Strings.Instance}, Path=ProductsColumnRecommended}" Binding="{Binding RecommendedStock, StringFormat={}{0:0.############################}}" Width="Auto" />
+                <DataGridTextColumn Header="{Binding Source={x:Static loc:Strings.Instance}, Path=ProductsColumnMax}" Binding="{Binding MaxStock, StringFormat={}{0:0.############################}}" Width="Auto" />
                 <DataGridTextColumn Header="{Binding Source={x:Static loc:Strings.Instance}, Path=ProductsColumnPrice}" Binding="{Binding CurrentPrice}" Width="Auto" />
                 <DataGridCheckBoxColumn Header="{Binding Source={x:Static loc:Strings.Instance}, Path=ProductsColumnActive}" Binding="{Binding IsActive}" Width="Auto" />
             </DataGrid.Columns>

@@ -55,7 +55,6 @@ public class PortalStartup
             SolicitarEndpoints.MapEndpoints(endpoints);
             EstadoEndpoints.MapEndpoints(endpoints);
             CatalogoEndpoints.MapEndpoints(endpoints);
-            PanelEndpoints.MapEndpoints(endpoints);
 
             endpoints.MapGet("/", () => Results.Redirect("/solicitar"));
 
@@ -71,7 +70,7 @@ public class PortalStartup
                     """;
 
                 return Results.Content(
-                    PortalLayout.Page($"Thesaurus GAC — {T("NotFoundPageTitle")}", html, language), "text/html; charset=utf-8");
+                    PortalLayout.Page($"Thesaurus GAC — {T("NotFoundPageTitle")}", html, language), "text/html; charset=utf-8", statusCode: 404);
             });
         });
     }

@@ -18,22 +18,13 @@ public class ReportService : IReportService
 {
     private readonly IInventoryMovementRepository _movements;
     private readonly IPurchaseRepository _purchases;
-    private readonly IProductRepository _products;
-    private readonly IPredictionService _predictionService;
-    private readonly IProductStockCalculator _stockCalculator;
 
     public ReportService(
         IInventoryMovementRepository movements,
-        IPurchaseRepository purchases,
-        IProductRepository products,
-        IPredictionService predictionService,
-        IProductStockCalculator stockCalculator)
+        IPurchaseRepository purchases)
     {
         _movements = movements;
         _purchases = purchases;
-        _products = products;
-        _predictionService = predictionService;
-        _stockCalculator = stockCalculator;
     }
 
     public async Task<IReadOnlyList<MovementHistoryDto>> GetMovementHistoryAsync(
@@ -156,39 +147,6 @@ public class ReportService : IReportService
         return variations
             .OrderByDescending(v => v.PercentageChange ?? decimal.MinValue)
             .ToList();
-    }
-
-    public async Task<IReadOnlyList<NearDepletionDto>> GetNearDepletionAsync(
-        int maxDaysRemaining, CancellationToken cancellationToken = default)
-    {
-        var products = await _products.SearchAsync(searchText: null, categoryId: null, includeInactive: false, cancellationToken);
-        var results = new List<NearDepletionDto>();
-
-        foreach (var product in products.Where(p => p.ProductType == ProductType.Consumible))
-        {
-            var prediction = await _predictionService.PredictAsync(product.Id, periodDays: 30, cancellationToken);
-
-            if (!prediction.IsSuccess || !prediction.Value.HasSufficientData || prediction.Value.EstimatedDaysRemaining is null)
-            {
-                continue; // Sin datos suficientes: nunca se inventa una predicción (mismo principio de la Fase 10).
-            }
-
-            if (prediction.Value.EstimatedDaysRemaining.Value > maxDaysRemaining)
-            {
-                continue;
-            }
-
-            var currentStock = await _stockCalculator.GetCurrentStockAsync(product.Id, cancellationToken);
-
-            results.Add(new NearDepletionDto(
-                product.Name,
-                currentStock,
-                product.BaseUnit.Abbreviation,
-                prediction.Value.EstimatedDaysRemaining.Value,
-                prediction.Value.EstimatedDepletionDate!.Value));
-        }
-
-        return results.OrderBy(r => r.EstimatedDaysRemaining).ToList();
     }
 
     public async Task<IReadOnlyList<PurchaseDto>> GetPurchasesAsync(

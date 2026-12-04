@@ -33,9 +33,6 @@ public interface IReportService
     /// </summary>
     Task<IReadOnlyList<ProductVariationDto>> GetProductVariationsAsync(DateTime from, DateTime to, CancellationToken cancellationToken = default);
 
-    /// <summary>Productos cuya predicción de agotamiento (Fase 10) cae dentro de maxDaysRemaining días. Solo productos con datos suficientes — nunca se inventa una predicción.</summary>
-    Task<IReadOnlyList<NearDepletionDto>> GetNearDepletionAsync(int maxDaysRemaining, CancellationToken cancellationToken = default);
-
     Task<IReadOnlyList<PurchaseDto>> GetPurchasesAsync(DateTime from, DateTime to, CancellationToken cancellationToken = default);
 
     Task<SpendSummaryDto> GetSpendSummaryAsync(DateTime from, DateTime to, CancellationToken cancellationToken = default);

@@ -26,7 +26,6 @@ public static class DependencyInjection
         services.AddScoped<IPurchaseService, PurchaseService>();
         services.AddScoped<IDashboardService, DashboardService>();
         services.AddScoped<IComparisonService, ComparisonService>();
-        services.AddScoped<IPredictionService, PredictionService>();
         services.AddScoped<ICalendarService, CalendarService>();
         services.AddScoped<IReportService, ReportService>();
         services.AddScoped<AlertEvaluationService>();

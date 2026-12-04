@@ -114,9 +114,9 @@ public partial class ProductEditWindow : Window
 
         TrackIndividualUnitsCheckBox.IsChecked = form.TrackIndividualUnits;
 
-        MinStockTextBox.Text = form.MinStock.ToString(CultureInfo.CurrentCulture);
-        RecommendedStockTextBox.Text = form.RecommendedStock.ToString(CultureInfo.CurrentCulture);
-        MaxStockTextBox.Text = form.MaxStock.ToString(CultureInfo.CurrentCulture);
+        MinStockTextBox.Text = form.MinStock.ToString("0.############################", CultureInfo.CurrentCulture);
+        RecommendedStockTextBox.Text = form.RecommendedStock.ToString("0.############################", CultureInfo.CurrentCulture);
+        MaxStockTextBox.Text = form.MaxStock.ToString("0.############################", CultureInfo.CurrentCulture);
         PriceTextBox.Text = form.CurrentPrice.ToString(CultureInfo.CurrentCulture);
 
         BrandTextBox.Text = form.Brand;

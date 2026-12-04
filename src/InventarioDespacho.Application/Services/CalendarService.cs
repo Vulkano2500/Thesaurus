@@ -14,13 +14,11 @@ public class CalendarService : ICalendarService
 {
     private readonly IInventoryMovementRepository _movements;
     private readonly IProductRepository _products;
-    private readonly IPredictionService _predictionService;
 
-    public CalendarService(IInventoryMovementRepository movements, IProductRepository products, IPredictionService predictionService)
+    public CalendarService(IInventoryMovementRepository movements, IProductRepository products)
     {
         _movements = movements;
         _products = products;
-        _predictionService = predictionService;
     }
 
     public async Task<CalendarMonthDto> GetMonthAsync(int year, int month, CancellationToken cancellationToken = default)
@@ -32,7 +30,6 @@ public class CalendarService : ICalendarService
 
         var movements = await _movements.GetConsumptionInRangeAsync(firstDay, endOfLastDay, cancellationToken);
         var products = await _products.SearchAsync(searchText: null, categoryId: null, includeInactive: false, cancellationToken);
-        var depletionMarkers = await GetDepletionMarkersAsync(products, firstDay, lastDay, cancellationToken);
         var expirationMarkers = GetExpirationMarkers(products, firstDay, lastDay);
 
         var movementsByDay = movements.GroupBy(m => m.Date.Date).ToDictionary(g => g.Key, g => g.ToList());
@@ -74,7 +71,6 @@ public class CalendarService : ICalendarService
                 ClassifyLevel(movementCount, averageOnActiveDays),
                 byCategory,
                 byProduct,
-                depletionMarkers.GetValueOrDefault(date.Date, new List<string>()),
                 expirationMarkers.GetValueOrDefault(date.Date, new List<string>())));
         }
 
@@ -106,56 +102,7 @@ public class CalendarService : ICalendarService
         return ConsumptionLevel.Normal;
     }
 
-    /// <summary>
-    /// Calcula, para cada producto Consumible activo, la fecha estimada de
-    /// agotamiento (con el período de análisis por defecto de la Fase 10) y
-    /// devuelve solo las que caen dentro del mes mostrado — así el calendario
-    /// puede señalar "este producto se agotaría este día" (sección 17).
-    /// Solo se consideran productos con datos suficientes: si la predicción
-    /// devuelve "datos insuficientes", ese producto simplemente no aparece en el
-    /// calendario — nunca se inventa una fecha (mismo principio de la Fase 10).
-    /// </summary>
-    private async Task<IReadOnlyDictionary<DateTime, List<string>>> GetDepletionMarkersAsync(
-        IReadOnlyList<Domain.Entities.Product> products, DateTime firstDay, DateTime lastDay, CancellationToken cancellationToken)
-    {
-        var markers = new Dictionary<DateTime, List<string>>();
-
-        foreach (var product in products.Where(p => p.ProductType == ProductType.Consumible))
-        {
-            var prediction = await _predictionService.PredictAsync(product.Id, periodDays: 30, cancellationToken);
-
-            if (!prediction.IsSuccess || !prediction.Value.HasSufficientData || prediction.Value.EstimatedDepletionDate is null)
-            {
-                continue;
-            }
-
-            var depletionDate = prediction.Value.EstimatedDepletionDate.Value.Date;
-            if (depletionDate < firstDay || depletionDate > lastDay)
-            {
-                continue;
-            }
-
-            if (!markers.TryGetValue(depletionDate, out var list))
-            {
-                list = new List<string>();
-                markers[depletionDate] = list;
-            }
-
-            list.Add(product.Name);
-        }
-
-        return markers;
-    }
-
-    /// <summary>
-    /// A diferencia de <see cref="GetDepletionMarkersAsync"/> (una fecha
-    /// ESTIMADA a partir del ritmo de consumo), esto es la fecha de
-    /// vencimiento que la persona cargó directamente en la ficha del producto
-    /// (Product.ExpirationDate) — para consumibles con vencimiento real
-    /// (alimentos, medicamentos, químicos de limpieza), no una proyección.
-    /// Mostrarla en el calendario ayuda a anticipar el vencimiento y evitar
-    /// que algo se eche a perder guardado sin usar.
-    /// </summary>
+    /// <summary>Marcadores de vencimiento real registrado en el producto.</summary>
     private static IReadOnlyDictionary<DateTime, List<string>> GetExpirationMarkers(
         IReadOnlyList<Domain.Entities.Product> products, DateTime firstDay, DateTime lastDay)
     {

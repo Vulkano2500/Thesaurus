@@ -67,7 +67,7 @@ public partial class NewMovementWindow : Window
     {
         if (ProductComboBox.SelectedItem is ProductStockDto product)
         {
-            CurrentStockTextBlock.Text = $"{Strings.Instance.MovementDialogCurrentStockPrefix}{product.CurrentStock} {product.UnitAbbreviation}";
+            CurrentStockTextBlock.Text = $"{Strings.Instance.MovementDialogCurrentStockPrefix}{product.CurrentStock:0.############################} {product.UnitAbbreviation}";
         }
         else
         {

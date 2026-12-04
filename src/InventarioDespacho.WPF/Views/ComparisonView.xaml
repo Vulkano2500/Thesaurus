@@ -84,7 +84,7 @@
                     <StackPanel Grid.Column="0">
                         <TextBlock Text="{Binding Source={x:Static loc:Strings.Instance}, Path=ComparisonCurrentPeriodLabel}" Foreground="{DynamicResource Brush.TextMuted}" FontSize="12" />
                         <TextBlock FontSize="22" FontWeight="Bold">
-                            <Run Text="{Binding Result.CurrentValue, Mode=OneWay}" />
+                            <Run Text="{Binding Result.CurrentValue, StringFormat={}{0:0.############################}, Mode=OneWay}" />
                             <Run Text=" " />
                             <Run Text="{Binding Result.UnitAbbreviation, Mode=OneWay}" />
                         </TextBlock>
@@ -98,7 +98,7 @@
                     <StackPanel Grid.Column="1">
                         <TextBlock Text="{Binding Source={x:Static loc:Strings.Instance}, Path=ComparisonPreviousPeriodLabel}" Foreground="{DynamicResource Brush.TextMuted}" FontSize="12" />
                         <TextBlock FontSize="22" FontWeight="Bold">
-                            <Run Text="{Binding Result.PreviousValue, Mode=OneWay}" />
+                            <Run Text="{Binding Result.PreviousValue, StringFormat={}{0:0.############################}, Mode=OneWay}" />
                             <Run Text=" " />
                             <Run Text="{Binding Result.UnitAbbreviation, Mode=OneWay}" />
                         </TextBlock>

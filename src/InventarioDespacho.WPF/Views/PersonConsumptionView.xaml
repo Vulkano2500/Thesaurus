@@ -93,7 +93,7 @@
                     <ListView.View>
                         <GridView>
                             <GridViewColumn Header="{Binding Source={x:Static loc:Strings.Instance}, Path=CommonProduct}" DisplayMemberBinding="{Binding ProductName}" Width="220" />
-                            <GridViewColumn Header="{Binding Source={x:Static loc:Strings.Instance}, Path=PersonConsumptionColumnTotalQuantity}" DisplayMemberBinding="{Binding TotalQuantity}" Width="120" />
+                            <GridViewColumn Header="{Binding Source={x:Static loc:Strings.Instance}, Path=PersonConsumptionColumnTotalQuantity}" DisplayMemberBinding="{Binding TotalQuantity, StringFormat={}{0:0.############################}}" Width="120" />
                             <GridViewColumn Header="{Binding Source={x:Static loc:Strings.Instance}, Path=ProductsColumnUnit}" DisplayMemberBinding="{Binding UnitAbbreviation}" Width="80" />
                             <GridViewColumn Header="{Binding Source={x:Static loc:Strings.Instance}, Path=PersonConsumptionColumnMovements}" DisplayMemberBinding="{Binding MovementCount}" Width="90" />
                         </GridView>

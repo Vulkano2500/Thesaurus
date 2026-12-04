@@ -21,7 +21,6 @@ public class CalendarServiceTests
 {
     private readonly Mock<IInventoryMovementRepository> _movements = new();
     private readonly Mock<IProductRepository> _products = new();
-    private readonly Mock<IPredictionService> _prediction = new();
     private readonly CalendarService _service;
 
     public CalendarServiceTests()
@@ -31,7 +30,7 @@ public class CalendarServiceTests
         _products.Setup(p => p.SearchAsync(null, null, false, It.IsAny<CancellationToken>()))
             .ReturnsAsync(Array.Empty<Product>());
 
-        _service = new CalendarService(_movements.Object, _products.Object, _prediction.Object);
+        _service = new CalendarService(_movements.Object, _products.Object);
     }
 
     private static InventoryMovement Consumo(DateTime date, string categoryName = "Papelería", decimal quantity = 1m) => new()
@@ -121,64 +120,6 @@ public class CalendarServiceTests
     }
 
     [Fact]
-    public async Task Un_producto_con_prediccion_de_agotamiento_dentro_del_mes_aparece_como_marcador()
-    {
-        _movements.Setup(m => m.GetConsumptionInRangeAsync(It.IsAny<DateTime>(), It.IsAny<DateTime>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(Array.Empty<InventoryMovement>());
-
-        var product = new Product
-        {
-            Id = 1,
-            Sku = "SKU-1",
-            Name = "Café",
-            ProductType = ProductType.Consumible,
-            Category = new Category { Name = "Cafetería" },
-            BaseUnit = new ProductUnit { Name = "Kg", Abbreviation = "kg" }
-        };
-
-        _products.Setup(p => p.SearchAsync(null, null, false, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new[] { product });
-
-        var depletionDate = new DateTime(2026, 2, 10);
-        _prediction.Setup(p => p.PredictAsync(1, 30, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(Result.Success(new PredictionResultDto(
-                1, "Café", "kg", 30, true, null, 5m, 1m, "Estable", 10, depletionDate)));
-
-        var result = await _service.GetMonthAsync(2026, 2);
-
-        var dayResult = result.Days.Single(d => d.Date.Date == depletionDate.Date);
-        dayResult.ProductsEstimatedToDeplete.Should().Contain("Café");
-    }
-
-    [Fact]
-    public async Task Un_producto_con_datos_insuficientes_no_genera_marcador()
-    {
-        _movements.Setup(m => m.GetConsumptionInRangeAsync(It.IsAny<DateTime>(), It.IsAny<DateTime>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(Array.Empty<InventoryMovement>());
-
-        var product = new Product
-        {
-            Id = 1,
-            Sku = "SKU-1",
-            Name = "Café",
-            ProductType = ProductType.Consumible,
-            Category = new Category { Name = "Cafetería" },
-            BaseUnit = new ProductUnit { Name = "Kg", Abbreviation = "kg" }
-        };
-
-        _products.Setup(p => p.SearchAsync(null, null, false, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new[] { product });
-
-        _prediction.Setup(p => p.PredictAsync(1, 30, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(Result.Success(new PredictionResultDto(
-                1, "Café", "kg", 30, false, "Datos insuficientes", 5m, null, null, null, null)));
-
-        var result = await _service.GetMonthAsync(2026, 2);
-
-        result.Days.SelectMany(d => d.ProductsEstimatedToDeplete).Should().BeEmpty();
-    }
-
-    [Fact]
     public async Task Un_producto_con_fecha_de_vencimiento_dentro_del_mes_aparece_como_marcador()
     {
         _movements.Setup(m => m.GetConsumptionInRangeAsync(It.IsAny<DateTime>(), It.IsAny<DateTime>(), It.IsAny<CancellationToken>()))
@@ -199,17 +140,11 @@ public class CalendarServiceTests
         _products.Setup(p => p.SearchAsync(null, null, false, It.IsAny<CancellationToken>()))
             .ReturnsAsync(new[] { product });
 
-        // Ningún producto tiene predicción de agotamiento en este test —
-        // ProductsExpiring es independiente de ProductsEstimatedToDeplete.
-        _prediction.Setup(p => p.PredictAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(Result.Success(new PredictionResultDto(
-                1, "Leche en polvo", "kg", 30, false, "Datos insuficientes", 5m, null, null, null, null)));
 
         var result = await _service.GetMonthAsync(2026, 2);
 
         var dayResult = result.Days.Single(d => d.Date.Date == expirationDate.Date);
         dayResult.ProductsExpiring.Should().Contain("Leche en polvo");
-        result.Days.SelectMany(d => d.ProductsEstimatedToDeplete).Should().BeEmpty();
     }
 
     [Fact]
@@ -232,9 +167,6 @@ public class CalendarServiceTests
         _products.Setup(p => p.SearchAsync(null, null, false, It.IsAny<CancellationToken>()))
             .ReturnsAsync(new[] { product });
 
-        _prediction.Setup(p => p.PredictAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(Result.Success(new PredictionResultDto(
-                1, "Café", "kg", 30, false, "Datos insuficientes", 5m, null, null, null, null)));
 
         var result = await _service.GetMonthAsync(2026, 2);
 

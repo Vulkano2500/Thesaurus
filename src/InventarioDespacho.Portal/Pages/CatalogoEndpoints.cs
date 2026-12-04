@@ -26,42 +26,8 @@ public static class CatalogoEndpoints
 {
     public static void MapEndpoints(IEndpointRouteBuilder app)
     {
-        app.MapGet("/catalogo", HandleGetLanding);
         app.MapGet("/catalogo/{assetCode}", HandleGetAsync);
         app.MapGet("/catalogo/foto/{photoId:int}", HandleGetPhotoAsync);
-    }
-
-    /// <summary>
-    /// Página de bienvenida cuando se entra a "/catalogo" pelado (ej. alguien
-    /// pegó la URL base compartida desde AssetCatalogViewModel, sin haber
-    /// escaneado ningún QR puntual todavía) — un buscador manual por código,
-    /// para el caso de tener el código a mano pero no la etiqueta física
-    /// (ej. alguien te lo dictó por teléfono).
-    /// </summary>
-    private static async Task<IResult> HandleGetLanding(ISettingsService settingsService, CancellationToken cancellationToken)
-    {
-        var language = (await settingsService.GetPreferencesAsync(cancellationToken)).Language;
-        string T(string key) => PortalStrings.Get(language, key);
-
-        var html = $$"""
-            <div class="gac-header">
-                <h1>{{T("CatalogTitle")}}</h1>
-                <p>{{T("CatalogSearchSubtitle")}}</p>
-            </div>
-            <div class="gac-card">
-                <form method="get" action="/catalogo" onsubmit="window.location.href = '/catalogo/' + encodeURIComponent(document.getElementById('gac-asset-code').value.trim()); return false;">
-                    <label for="gac-asset-code">{{T("CatalogCodeLabel")}}</label>
-                    <input type="text" id="gac-asset-code" name="assetCode" placeholder="AST-000123" autofocus />
-                    <button type="submit" class="gac-submit">{{T("CatalogSearchButton")}}</button>
-                </form>
-                <p class="gac-muted" style="margin-top:16px;">
-                    {{T("CatalogSearchHint")}}
-                </p>
-            </div>
-            """;
-
-        return Results.Content(
-            PortalLayout.Page($"Thesaurus GAC — {T("CatalogTitle")}", html, language, wide: true), "text/html; charset=utf-8");
     }
 
     private static async Task<IResult> HandleGetAsync(

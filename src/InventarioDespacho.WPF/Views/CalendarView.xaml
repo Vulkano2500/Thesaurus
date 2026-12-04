@@ -122,13 +122,6 @@
                                     </TextBlock>
                                 </Border>
 
-                                <TextBlock FontSize="9"
-                                           Foreground="{DynamicResource Brush.Danger}"
-                                           TextWrapping="Wrap"
-                                           Margin="0,2,0,0"
-                                           Visibility="{Binding Day.ProductsEstimatedToDeplete, Converter={StaticResource NullToVisibilityConverter}}">
-                                    <Run Text="{Binding Source={x:Static loc:Strings.Instance}, Path=CalendarDepletionWarning, Mode=OneWay}" />
-                                </TextBlock>
 
                                 <TextBlock FontSize="9"
                                            Foreground="{DynamicResource Brush.Warning}"
@@ -153,17 +146,6 @@
                         <Run Text="{Binding Source={x:Static loc:Strings.Instance}, Path=CalendarMovementsCountSuffix, Mode=OneWay}" />
                     </TextBlock>
 
-                    <StackPanel Visibility="{Binding SelectedDay.Day.ProductsEstimatedToDeplete, Converter={StaticResource NullToVisibilityConverter}}"
-                                Margin="0,0,0,16">
-                        <TextBlock Text="{Binding Source={x:Static loc:Strings.Instance}, Path=CalendarEstimatedDepletionTitle}" FontWeight="SemiBold" Foreground="{DynamicResource Brush.Danger}" Margin="0,0,0,4" />
-                        <ItemsControl ItemsSource="{Binding SelectedDay.Day.ProductsEstimatedToDeplete}">
-                            <ItemsControl.ItemTemplate>
-                                <DataTemplate>
-                                    <TextBlock Text="{Binding}" Foreground="{DynamicResource Brush.Danger}" />
-                                </DataTemplate>
-                            </ItemsControl.ItemTemplate>
-                        </ItemsControl>
-                    </StackPanel>
 
                     <StackPanel Visibility="{Binding SelectedDay.Day.ProductsExpiring, Converter={StaticResource NullToVisibilityConverter}}"
                                 Margin="0,0,0,16">
@@ -204,7 +186,7 @@
                                     </Grid.ColumnDefinitions>
                                     <TextBlock Grid.Column="0" Text="{Binding ProductName}" />
                                     <TextBlock Grid.Column="1">
-                                        <Run Text="{Binding TotalQuantity, Mode=OneWay}" />
+                                        <Run Text="{Binding TotalQuantity, StringFormat={}{0:0.############################}, Mode=OneWay}" />
                                         <Run Text=" " />
                                         <Run Text="{Binding UnitAbbreviation, Mode=OneWay}" />
                                     </TextBlock>

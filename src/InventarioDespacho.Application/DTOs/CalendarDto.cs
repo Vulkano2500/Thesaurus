@@ -27,7 +27,6 @@ public record CalendarDayDto(
     ConsumptionLevel Level,
     IReadOnlyList<CategoryConsumptionDto> ByCategory,
     IReadOnlyList<ProductConsumptionDto> ByProduct,
-    IReadOnlyList<string> ProductsEstimatedToDeplete,
     IReadOnlyList<string> ProductsExpiring);
 
 /// <summary>Un mes completo del calendario, día por día.</summary>

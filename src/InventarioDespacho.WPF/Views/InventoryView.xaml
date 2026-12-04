@@ -83,7 +83,7 @@
                 <DataGridTextColumn Header="{Binding Source={x:Static loc:Strings.Instance}, Path=ProductsColumnCode}" Binding="{Binding Sku}" Width="Auto" />
                 <DataGridTextColumn Header="{Binding Source={x:Static loc:Strings.Instance}, Path=CommonName}" Binding="{Binding Name}" Width="*" />
                 <DataGridTextColumn Header="{Binding Source={x:Static loc:Strings.Instance}, Path=ProductsColumnCategory}" Binding="{Binding CategoryName}" Width="*" />
-                <DataGridTextColumn Header="{Binding Source={x:Static loc:Strings.Instance}, Path=InventoryColumnStock}" Binding="{Binding CurrentStock}" Width="Auto" />
+                <DataGridTextColumn Header="{Binding Source={x:Static loc:Strings.Instance}, Path=InventoryColumnStock}" Binding="{Binding CurrentStock, StringFormat={}{0:0.############################}}" Width="Auto" />
                 <DataGridTextColumn Header="{Binding Source={x:Static loc:Strings.Instance}, Path=ProductsColumnPresentation}" Width="Auto">
                     <DataGridTextColumn.Binding>
                         <MultiBinding Converter="{StaticResource PresentationDisplayConverter}">
@@ -93,7 +93,7 @@
                     </DataGridTextColumn.Binding>
                 </DataGridTextColumn>
                 <DataGridTextColumn Header="{Binding Source={x:Static loc:Strings.Instance}, Path=ProductsColumnUnit}" Binding="{Binding UnitAbbreviation}" Width="Auto" />
-                <DataGridTextColumn Header="{Binding Source={x:Static loc:Strings.Instance}, Path=InventoryColumnMinimum}" Binding="{Binding MinStock}" Width="Auto" />
+                <DataGridTextColumn Header="{Binding Source={x:Static loc:Strings.Instance}, Path=InventoryColumnMinimum}" Binding="{Binding MinStock, StringFormat={}{0:0.############################}}" Width="Auto" />
                 <DataGridTemplateColumn Header="{Binding Source={x:Static loc:Strings.Instance}, Path=InventoryColumnStatus}" Width="Auto">
                     <DataGridTemplateColumn.CellTemplate>
                         <DataTemplate>

@@ -86,7 +86,7 @@ public class ConsumptionService : IConsumptionService
             {
                 return Result.Failure<ConsumptionResultDto>(
                     $"No fue posible registrar el consumo. Stock insuficiente de \"{product.Name}\": " +
-                    $"disponible {currentStock} {product.BaseUnit.Abbreviation}, solicitado {line.Quantity} {product.BaseUnit.Abbreviation}.");
+                    $"disponible {currentStock:0.############################} {product.BaseUnit.Abbreviation}, solicitado {line.Quantity:0.############################} {product.BaseUnit.Abbreviation}.");
             }
 
             validatedLines.Add((product, line.Quantity, currentStock - line.Quantity));

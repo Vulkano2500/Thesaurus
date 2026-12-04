@@ -45,7 +45,6 @@ public partial class ReportsViewModel : ViewModelBase
         new("evolution", Strings.Instance.ReportOptionEvolution),
         new("increases", Strings.Instance.ReportOptionIncreases),
         new("decreases", Strings.Instance.ReportOptionDecreases),
-        new("nearDepletion", Strings.Instance.ReportOptionNearDepletion),
         new("purchases", Strings.Instance.ReportOptionPurchases),
         new("spend", Strings.Instance.ReportOptionSpend)
     };
@@ -74,9 +73,6 @@ public partial class ReportsViewModel : ViewModelBase
 
     [ObservableProperty]
     private PersonDto? _selectedPerson;
-
-    [ObservableProperty]
-    private string _maxDaysRemainingText = "14";
 
     [ObservableProperty]
     private decimal? _totalSpend;
@@ -174,15 +170,6 @@ public partial class ReportsViewModel : ViewModelBase
                 case "decreases":
                     var decreases = await _reportService.GetProductVariationsAsync(FromDate.Date, to);
                     rows = decreases.Where(v => v.PercentageChange is < 0).OrderBy(v => v.PercentageChange).Take(10).ToList();
-                    break;
-
-                case "nearDepletion":
-                    if (!int.TryParse(MaxDaysRemainingText, out var maxDays) || maxDays < 1)
-                    {
-                        ErrorMessage = Strings.Instance.ReportsInvalidThresholdError;
-                        return;
-                    }
-                    rows = await _reportService.GetNearDepletionAsync(maxDays);
                     break;
 
                 case "purchases":
