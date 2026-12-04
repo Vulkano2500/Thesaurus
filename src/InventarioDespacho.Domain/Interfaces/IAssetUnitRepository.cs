@@ -39,4 +39,7 @@ public interface IAssetUnitRepository : IRepository<AssetUnit>
 
     /// <summary>Elimina el registro de la foto (el archivo físico lo borra IAssetPhotoStorage, no esta capa).</summary>
     void RemovePhoto(AssetUnitPhoto photo);
+
+    /// <summary>Detach the failed custody graph so it cannot be accidentally persisted by a later operation.</summary>
+    void DetachCustodyGraph(int assetUnitId);
 }

@@ -31,6 +31,10 @@ public class AssetUnitPhoto : IEntity
     /// </summary>
     public required string FilePath { get; set; }
 
+    public int? AssignmentLogId { get; set; }
+    public AssetAssignmentLog? AssignmentLog { get; set; }
+    // Null for ordinary photos, false for delivery, true for return.
+    public bool? IsReturnEvidence { get; set; }
     public string? Notes { get; set; }
     public DateTime TakenAt { get; set; } = DateTime.Now;
 }

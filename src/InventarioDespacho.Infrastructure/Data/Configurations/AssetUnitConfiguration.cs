@@ -14,6 +14,7 @@ public class AssetUnitConfiguration : IEntityTypeConfiguration<AssetUnit>
 
         builder.Property(a => a.AssetCode).IsRequired().HasMaxLength(50);
         builder.Property(a => a.Notes).HasMaxLength(500);
+        builder.Property(a => a.UpdatedAt).IsConcurrencyToken();
 
         builder.HasIndex(a => a.AssetCode).IsUnique();
         // Corrección deliberada: el índice único original era compuesto

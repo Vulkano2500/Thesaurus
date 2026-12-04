@@ -24,7 +24,20 @@ public record AssetUnitDto(
 public record AssetUnitFormDto(int ProductId, string? AssetCode, string? Notes);
 
 /// <summary>DTO de lectura de una foto de estado.</summary>
-public record AssetUnitPhotoDto(int Id, int AssetUnitId, string FilePath, string FullPath, string? Notes, DateTime TakenAt);
+public record AssetUnitPhotoDto(int Id, int AssetUnitId, string FilePath, string FullPath, string? Notes, DateTime TakenAt,
+    int? AssignmentLogId = null, bool? IsReturnEvidence = null)
+{
+    public bool CanRemove => AssignmentLogId is null;
+}
+
+public record CustodyEvidenceDto(string Condition, IReadOnlyList<string> PhotoPaths);
+
+public record AssetTimelineItemDto(DateTime OccurredAt, string Title, string? PersonName,
+    string? Condition, string? Notes, IReadOnlyList<AssetUnitPhotoDto> Photos)
+{
+    public string? ConditionText => PersonName is null ? null : string.IsNullOrWhiteSpace(Condition) ? "Condição não registrada" : Condition;
+    public string? EvidenceStatus => PersonName is not null && Photos.Count == 0 ? "Sem evidências fotográficas registradas neste evento." : null;
+}
 
 /// <summary>DTO de lectura de una entrada del historial de asignación.</summary>
 public record AssetAssignmentLogDto(
@@ -43,4 +56,5 @@ public record AssetAssignmentLogDto(
 public record AssetUnitDetailDto(
     AssetUnitDto AssetUnit,
     IReadOnlyList<AssetUnitPhotoDto> Photos,
-    IReadOnlyList<AssetAssignmentLogDto> AssignmentHistory);
+    IReadOnlyList<AssetAssignmentLogDto> AssignmentHistory,
+    IReadOnlyList<AssetTimelineItemDto> Timeline);

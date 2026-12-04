@@ -81,4 +81,20 @@ public class AssetUnitRepository : GenericRepository<AssetUnit>, IAssetUnitRepos
         Context.Set<AssetUnitPhoto>().FirstOrDefaultAsync(p => p.Id == photoId, cancellationToken);
 
     public void RemovePhoto(AssetUnitPhoto photo) => Context.Set<AssetUnitPhoto>().Remove(photo);
+
+    public void DetachCustodyGraph(int assetUnitId)
+    {
+        var autoDetect = Context.ChangeTracker.AutoDetectChangesEnabled;
+        try
+        {
+            Context.ChangeTracker.AutoDetectChangesEnabled = false;
+            foreach (var entry in Context.ChangeTracker.Entries<AssetUnitPhoto>().Where(e => e.Entity.AssetUnitId == assetUnitId).ToList())
+                entry.State = EntityState.Detached;
+            foreach (var entry in Context.ChangeTracker.Entries<AssetAssignmentLog>().Where(e => e.Entity.AssetUnitId == assetUnitId).ToList())
+                entry.State = EntityState.Detached;
+            foreach (var entry in Context.ChangeTracker.Entries<AssetUnit>().Where(e => e.Entity.Id == assetUnitId).ToList())
+                entry.State = EntityState.Detached;
+        }
+        finally { Context.ChangeTracker.AutoDetectChangesEnabled = autoDetect; }
+    }
 }

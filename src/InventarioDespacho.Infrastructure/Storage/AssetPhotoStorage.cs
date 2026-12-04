@@ -25,7 +25,7 @@ public class AssetPhotoStorage : IAssetPhotoStorage
         // el visor de imágenes de Windows y los controles de WPF la reconozcan
         // correctamente.
         var extension = Path.GetExtension(sourceFilePath);
-        var fileName = $"{DateTime.Now:yyyyMMdd-HHmmssfff}{extension}";
+        var fileName = $"{DateTime.Now:yyyyMMdd-HHmmssfff}-{Guid.NewGuid():N}{extension}";
         var destinationPath = Path.Combine(unitDirectory, fileName);
 
         File.Copy(sourceFilePath, destinationPath, overwrite: false);

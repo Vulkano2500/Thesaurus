@@ -28,6 +28,7 @@ public partial class AssetUnitsViewModel : ViewModelBase
     public ObservableCollection<PersonDto> ActivePeople { get; } = new();
     public ObservableCollection<AssetUnitPhotoDto> DetailPhotos { get; } = new();
     public ObservableCollection<AssetAssignmentLogDto> DetailHistory { get; } = new();
+    public ObservableCollection<AssetTimelineItemDto> Timeline { get; } = new();
 
     [ObservableProperty]
     private ProductDto? _selectedProduct;
@@ -105,6 +106,7 @@ public partial class AssetUnitsViewModel : ViewModelBase
         SelectedUnit = null;
         DetailPhotos.Clear();
         DetailHistory.Clear();
+        Timeline.Clear();
         _ = LoadUnitsAsync();
     }
 
@@ -152,14 +154,16 @@ public partial class AssetUnitsViewModel : ViewModelBase
     {
         DetailPhotos.Clear();
         DetailHistory.Clear();
+        Timeline.Clear();
 
         if (SelectedUnit is null)
         {
             return;
         }
 
-        var result = await _assetUnitService.GetDetailAsync(SelectedUnit.Id);
-        if (!result.IsSuccess)
+        var assetId = SelectedUnit.Id;
+        var result = await _assetUnitService.GetDetailAsync(assetId);
+        if (SelectedUnit?.Id != assetId || !result.IsSuccess)
         {
             return;
         }
@@ -173,11 +177,13 @@ public partial class AssetUnitsViewModel : ViewModelBase
         {
             DetailHistory.Add(log);
         }
+        foreach (var item in result.Value.Timeline) Timeline.Add(item);
     }
 
     [RelayCommand]
     private async Task CreateUnitAsync()
     {
+        if (IsBusy) return;
         if (SelectedProduct is null)
         {
             return;
@@ -209,66 +215,125 @@ public partial class AssetUnitsViewModel : ViewModelBase
         }
     }
 
+    private static CustodyEvidenceDto? CollectEvidence(string title, string assetCode, string custodian)
+    {
+        var dialog = new CustodyEvidenceWindow(title, assetCode, custodian)
+        { Owner = System.Windows.Application.Current.MainWindow };
+        return dialog.ShowDialog() == true ? dialog.Evidence : null;
+    }
+
     [RelayCommand]
     private async Task AssignAsync()
     {
-        if (SelectedUnit is null || SelectedPersonToAssign is null)
+        var unit = SelectedUnit;
+        var person = SelectedPersonToAssign;
+        if (IsBusy || unit is null || person is null) return;
+        if (unit.Dto.AssignedPersonId == person.Id)
         {
+            System.Windows.MessageBox.Show("O ativo já está atribuído a esta pessoa.");
             return;
         }
-
         IsBusy = true;
         try
         {
-            var result = await _assetUnitService.AssignToPersonAsync(SelectedUnit.Id, SelectedPersonToAssign.Id, AssignmentNotes);
+            CustodyEvidenceDto? previousReturn = null;
+            if (unit.Dto.AssignedPersonId is not null)
+            {
+                previousReturn = CollectEvidence("1/2 — Devolução da custódia anterior", unit.AssetCode, unit.AssignedPersonName ?? "Responsável anterior");
+                if (previousReturn is null) return;
+            }
+            var delivery = CollectEvidence(previousReturn is null ? "Entrega em custódia" : "2/2 — Nova entrega em custódia", unit.AssetCode, $"{person.FirstName} {person.LastName}");
+            if (delivery is null) return;
+            var result = await _assetUnitService.AssignToPersonAsync(unit.Id, person.Id, AssignmentNotes, delivery, previousReturn);
             if (!result.IsSuccess)
             {
                 System.Windows.MessageBox.Show(result.Error, Strings.Instance.AssetUnitsAssignErrorTitle, System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Warning);
                 return;
             }
-
             AssignmentNotes = null;
             SelectedPersonToAssign = null;
             StatusMessage = Strings.Instance.AssetUnitsAssignedStatus;
             await LoadUnitsAsync();
         }
-        finally
+        catch (Exception ex)
         {
-            IsBusy = false;
+            Serilog.Log.Error(ex, "Falha ao confirmar operação patrimonial do ativo {AssetId}", unit.Id);
+            System.Windows.MessageBox.Show("Não foi possível confirmar a operação. Verifique o histórico antes de tentar novamente.", "Operação patrimonial", System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Error);
+            try { await LoadUnitsAsync(); }
+            catch (Exception reloadError) { Serilog.Log.Error(reloadError, "Falha ao atualizar a lista de ativos"); }
         }
+        finally { IsBusy = false; }
     }
 
     [RelayCommand]
     private async Task ReturnAsync()
     {
-        if (SelectedUnit is null)
+        var unit = SelectedUnit;
+        if (IsBusy || unit is null) return;
+        if (unit.Dto.AssignedPersonId is null)
         {
+            System.Windows.MessageBox.Show("O ativo não está em custódia.");
             return;
         }
-
         IsBusy = true;
         try
         {
-            var result = await _assetUnitService.ReturnAsync(SelectedUnit.Id, AssignmentNotes);
+            var evidence = CollectEvidence("Devolução de custódia", unit.AssetCode, unit.AssignedPersonName ?? "Responsável anterior");
+            if (evidence is null) return;
+            var result = await _assetUnitService.ReturnAsync(unit.Id, AssignmentNotes, evidence);
             if (!result.IsSuccess)
             {
                 System.Windows.MessageBox.Show(result.Error, Strings.Instance.AssetUnitsReturnErrorTitle, System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Warning);
                 return;
             }
-
             AssignmentNotes = null;
             StatusMessage = Strings.Instance.AssetUnitsReturnedStatus;
             await LoadUnitsAsync();
         }
-        finally
+        catch (Exception ex)
         {
-            IsBusy = false;
+            Serilog.Log.Error(ex, "Falha ao confirmar operação patrimonial do ativo {AssetId}", unit.Id);
+            System.Windows.MessageBox.Show("Não foi possível confirmar a operação. Verifique o histórico antes de tentar novamente.", "Operação patrimonial", System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Error);
+            try { await LoadUnitsAsync(); }
+            catch (Exception reloadError) { Serilog.Log.Error(reloadError, "Falha ao atualizar a lista de ativos"); }
         }
+        finally { IsBusy = false; }
+    }
+
+    [RelayCommand]
+    private async Task RetireUnitAsync()
+    {
+        var unit = SelectedUnit;
+        if (IsBusy || unit is null) return;
+        var confirmation = System.Windows.MessageBox.Show($"Registrar a baixa patrimonial de {unit.AssetCode}? O histórico e as fotografias serão preservados.",
+            "Baixa patrimonial", System.Windows.MessageBoxButton.YesNo, System.Windows.MessageBoxImage.Question);
+        if (confirmation != System.Windows.MessageBoxResult.Yes) return;
+        IsBusy = true;
+        try
+        {
+            var result = await _assetUnitService.RetireAsync(unit.Id);
+            if (!result.IsSuccess)
+            {
+                System.Windows.MessageBox.Show(result.Error, "Baixa patrimonial", System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Warning);
+                return;
+            }
+            StatusMessage = "Baixa patrimonial registrada.";
+            await LoadUnitsAsync();
+        }
+        catch (Exception ex)
+        {
+            Serilog.Log.Error(ex, "Falha ao confirmar operação patrimonial do ativo {AssetId}", unit.Id);
+            System.Windows.MessageBox.Show("Não foi possível confirmar a operação. Verifique o histórico antes de tentar novamente.", "Operação patrimonial", System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Error);
+            try { await LoadUnitsAsync(); }
+            catch (Exception reloadError) { Serilog.Log.Error(reloadError, "Falha ao atualizar a lista de ativos"); }
+        }
+        finally { IsBusy = false; }
     }
 
     [RelayCommand]
     private async Task AddPhotoAsync()
     {
+        if (IsBusy) return;
         if (SelectedUnit is null)
         {
             return;
@@ -311,6 +376,7 @@ public partial class AssetUnitsViewModel : ViewModelBase
     [RelayCommand]
     private async Task RemovePhotoAsync(AssetUnitPhotoDto? photo)
     {
+        if (IsBusy) return;
         if (photo is null)
         {
             return;
@@ -349,6 +415,7 @@ public partial class AssetUnitsViewModel : ViewModelBase
     [RelayCommand]
     private async Task DeleteUnitAsync()
     {
+        if (IsBusy) return;
         if (SelectedUnit is null)
         {
             return;
@@ -382,6 +449,34 @@ public partial class AssetUnitsViewModel : ViewModelBase
         finally
         {
             IsBusy = false;
+        }
+    }
+
+    [RelayCommand]
+    private void ViewEvidence(AssetUnitPhotoDto? photo)
+    {
+        if (photo is null) return;
+        try
+        {
+            using var stream = System.IO.File.OpenRead(photo.FullPath);
+            var bitmap = new System.Windows.Media.Imaging.BitmapImage();
+            bitmap.BeginInit();
+            bitmap.CacheOption = System.Windows.Media.Imaging.BitmapCacheOption.OnLoad;
+            bitmap.StreamSource = stream;
+            bitmap.EndInit();
+            bitmap.Freeze();
+            var image = new System.Windows.Controls.Image { Source = bitmap, Stretch = System.Windows.Media.Stretch.Uniform };
+            var window = new System.Windows.Window
+            {
+                Title = "Evidência fotográfica", Owner = System.Windows.Application.Current.MainWindow,
+                Width = 800, Height = 600, WindowStartupLocation = System.Windows.WindowStartupLocation.CenterOwner,
+                Content = image
+            };
+            window.ShowDialog();
+        }
+        catch (Exception)
+        {
+            System.Windows.MessageBox.Show("Não foi possível abrir a fotografia. Verifique o armazenamento de evidências.");
         }
     }
 

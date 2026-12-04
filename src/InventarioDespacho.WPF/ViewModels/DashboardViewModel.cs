@@ -16,7 +16,6 @@ namespace InventarioDespacho.WPF.ViewModels;
 public partial class DashboardViewModel : ViewModelBase
 {
     private readonly IDashboardService _dashboardService;
-    private bool _loaded;
 
     [ObservableProperty]
     private DashboardSummaryDto? _summary;
@@ -41,7 +40,6 @@ public partial class DashboardViewModel : ViewModelBase
     public async Task EnsureLoadedAsync()
     {
         await RefreshAsync();
-        _loaded = true;
     }
 
     [RelayCommand]

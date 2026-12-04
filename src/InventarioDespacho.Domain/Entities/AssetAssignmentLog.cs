@@ -33,4 +33,9 @@ public class AssetAssignmentLog : IEntity
     public DateTime? ReturnedAt { get; set; }
 
     public string? Notes { get; set; }
+    // Nullable for legacy records. Never infer missing historical evidence.
+    public string? CustodianName { get; set; }
+    public string? DeliveryCondition { get; set; }
+    public string? ReturnCondition { get; set; }
+    public string? ReturnNotes { get; set; }
 }

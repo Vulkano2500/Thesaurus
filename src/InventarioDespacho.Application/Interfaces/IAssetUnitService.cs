@@ -47,10 +47,10 @@ public interface IAssetUnitService
     /// Falla si la unidad no está en un estado asignable (Dañada, Perdida,
     /// Descartada, En reparación).
     /// </summary>
-    Task<Result> AssignToPersonAsync(int assetUnitId, int personId, string? notes, CancellationToken cancellationToken = default);
+    Task<Result> AssignToPersonAsync(int assetUnitId, int personId, string? notes, CustodyEvidenceDto? delivery = null, CustodyEvidenceDto? previousReturn = null, CancellationToken cancellationToken = default);
 
     /// <summary>Devuelve la unidad: cierra el registro de historial activo y la deja Disponible.</summary>
-    Task<Result> ReturnAsync(int assetUnitId, string? notes, CancellationToken cancellationToken = default);
+    Task<Result> ReturnAsync(int assetUnitId, string? notes, CustodyEvidenceDto? evidence = null, CancellationToken cancellationToken = default);
 
     /// <summary>Adjunta una foto de estado, copiando el archivo de origen al almacenamiento de la app (ver IAssetPhotoStorage).</summary>
     Task<Result<AssetUnitPhotoDto>> AddPhotoAsync(int assetUnitId, string sourceFilePath, string? notes, CancellationToken cancellationToken = default);
@@ -59,10 +59,10 @@ public interface IAssetUnitService
     Task<Result> RemovePhotoAsync(int photoId, CancellationToken cancellationToken = default);
 
     /// <summary>
-    /// Elimina la unidad por completo (registro, fotos y su historial de
-    /// asignación) — para corregir una unidad creada por error. Falla si está
-    /// asignada a una persona actualmente: hay que devolverla primero, así el
-    /// borrado nunca deja a alguien con un equipo "fantasma" en su ficha.
+    /// A baixa preserva o ativo, histórico e fotos. A exclusão definitiva é
+    /// reservada a registros sem histórico de custódia ou baixa.
     /// </summary>
+    Task<Result> RetireAsync(int assetUnitId, CancellationToken cancellationToken = default);
+
     Task<Result> DeleteAsync(int assetUnitId, CancellationToken cancellationToken = default);
 }

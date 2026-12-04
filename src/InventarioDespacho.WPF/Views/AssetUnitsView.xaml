@@ -4,8 +4,12 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:loc="clr-namespace:InventarioDespacho.WPF.Localization"
+             xmlns:converters="clr-namespace:InventarioDespacho.WPF.Converters"
              mc:Ignorable="d"
              d:DesignHeight="750" d:DesignWidth="1100">
+    <UserControl.Resources>
+        <converters:AssetPhotoThumbnailConverter x:Key="AssetPhotoThumbnailConverter" />
+    </UserControl.Resources>
     <Grid Margin="24">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
@@ -100,25 +104,47 @@
                             <Button Content="{Binding Source={x:Static loc:Strings.Instance}, Path=AssetUnitsDeleteButton}" Width="208" Padding="0,6" Margin="0,8,0,0"
                                     Foreground="{DynamicResource Brush.Danger}"
                                     Command="{Binding DeleteUnitCommand}" />
+                            <Button Content="Registrar baixa patrimonial" Width="208" Padding="0,6" Margin="0,8,0,0" Command="{Binding RetireUnitCommand}" />
                         </StackPanel>
                     </Border>
 
-                    <TextBlock Text="{Binding Source={x:Static loc:Strings.Instance}, Path=AssetUnitsHistoryTitle}" FontWeight="Bold" Margin="0,0,0,8" />
-                    <ItemsControl ItemsSource="{Binding DetailHistory}" Margin="0,0,0,16">
+                    <TextBlock Text="Histórico patrimonial" FontWeight="Bold" Margin="0,0,0,8" />
+                    <ItemsControl ItemsSource="{Binding Timeline}" Margin="0,0,0,16">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
-                                <Border BorderBrush="{DynamicResource Brush.Border}" BorderThickness="0,0,0,1" Padding="0,6">
-                                    <StackPanel>
-                                        <TextBlock FontWeight="SemiBold">
-                                            <Run Text="{Binding PersonName, Mode=OneWay}" />
-                                        </TextBlock>
-                                        <TextBlock FontSize="12" Foreground="{DynamicResource Brush.TextMuted}">
-                                            <Run Text="{Binding AssignedAt, StringFormat='{}{0:d}', Mode=OneWay}" />
-                                            <Run Text=" — " />
-                                            <Run Text="{Binding ReturnedAt, Converter={StaticResource ReturnedDateOrCurrentlyConverter}, Mode=OneWay}" />
-                                        </TextBlock>
-                                    </StackPanel>
-                                </Border>
+                                <Grid Margin="0,0,0,8">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="24" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <Grid>
+                                        <Border Width="2" HorizontalAlignment="Center" Background="{DynamicResource Brush.Border}" />
+                                        <Ellipse Width="10" Height="10" VerticalAlignment="Top" Margin="0,8,0,0" Fill="{DynamicResource Brush.TextMuted}" />
+                                    </Grid>
+                                    <Border Grid.Column="1" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1" Padding="10" CornerRadius="4">
+                                        <StackPanel>
+                                            <TextBlock Text="{Binding Title}" FontWeight="SemiBold" />
+                                            <TextBlock Text="{Binding OccurredAt, StringFormat='{}{0:dd/MM/yyyy HH:mm}'}" FontSize="12" Foreground="{DynamicResource Brush.TextMuted}" />
+                                            <TextBlock Text="{Binding PersonName}" Visibility="{Binding PersonName, Converter={StaticResource NullToVisibilityConverter}}" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,4,0,0" />
+                                            <TextBlock Text="{Binding ConditionText}" Visibility="{Binding ConditionText, Converter={StaticResource NullToVisibilityConverter}}" TextWrapping="Wrap" Margin="0,4,0,0" />
+                                            <TextBlock Text="{Binding Notes}" Visibility="{Binding Notes, Converter={StaticResource NullToVisibilityConverter}}" TextWrapping="Wrap" Foreground="{DynamicResource Brush.TextMuted}" />
+                                            <TextBlock Text="{Binding EvidenceStatus}" Visibility="{Binding EvidenceStatus, Converter={StaticResource NullToVisibilityConverter}}" TextWrapping="Wrap" Foreground="{DynamicResource Brush.TextMuted}" FontSize="11" />
+                                            <ItemsControl ItemsSource="{Binding Photos}" Margin="0,6,0,0">
+                                                <ItemsControl.ItemsPanel>
+                                                    <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+                                                </ItemsControl.ItemsPanel>
+                                                <ItemsControl.ItemTemplate>
+                                                    <DataTemplate>
+                                                        <Button Padding="2" Margin="0,0,6,6" ToolTip="Ampliar evidência"
+                                                            Command="{Binding DataContext.ViewEvidenceCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}">
+                                                            <Image Source="{Binding FullPath, Converter={StaticResource AssetPhotoThumbnailConverter}}" Width="96" Height="72" Stretch="Uniform" />
+                                                        </Button>
+                                                    </DataTemplate>
+                                                </ItemsControl.ItemTemplate>
+                                            </ItemsControl>
+                                        </StackPanel>
+                                    </Border>
+                                </Grid>
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
@@ -138,7 +164,7 @@
                             <DataTemplate>
                                 <Border BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1" Margin="0,0,8,8" Padding="4" Width="140">
                                     <StackPanel>
-                                        <Image Source="{Binding FullPath}" Height="100" Stretch="Uniform" />
+                                        <Image Source="{Binding FullPath, Converter={StaticResource AssetPhotoThumbnailConverter}}" Height="100" Stretch="Uniform" />
                                         <TextBlock Text="{Binding TakenAt, StringFormat='{}{0:d}'}" FontSize="11" HorizontalAlignment="Center" Margin="0,4,0,0" />
                                         <TextBlock Text="{Binding Notes}" FontSize="10" Foreground="{DynamicResource Brush.TextMuted}" TextWrapping="Wrap" HorizontalAlignment="Center" />
                                         <Button Content="{Binding Source={x:Static loc:Strings.Instance}, Path=AssetUnitsRemovePhotoButton}" FontSize="10" Padding="0,2" Margin="0,4,0,0"

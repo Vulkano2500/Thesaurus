@@ -23,6 +23,8 @@ public class AssetUnit : IEntity
     public Person? AssignedPerson { get; set; }
 
     public string? Notes { get; set; }
+    public DateTime? RegisteredAt { get; set; }
+    public DateTime? RetiredAt { get; set; }
     public DateTime UpdatedAt { get; set; } = DateTime.Now;
 
     /// <summary>Historial de fotos de estado (Feature 2 — código de barras/fotos/asignación). Orden cronológico vía TakenAt.</summary>

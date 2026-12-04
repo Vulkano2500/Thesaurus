@@ -19,7 +19,7 @@ public class AssetAssignmentLogConfiguration : IEntityTypeConfiguration<AssetAss
         builder.HasOne(l => l.AssetUnit)
             .WithMany(a => a.AssignmentLogs)
             .HasForeignKey(l => l.AssetUnitId)
-            .OnDelete(DeleteBehavior.Cascade); // El historial de una unidad no tiene sentido sin la unidad.
+            .OnDelete(DeleteBehavior.Restrict); // Preserve custody history.
 
         // Restrict, no Cascade: una persona desactivada (Person no se elimina
         // físicamente, solo se desactiva — mismo patrón que Category/Supplier)

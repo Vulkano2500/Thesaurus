@@ -21,7 +21,7 @@ namespace InventarioDespacho.Tests.Services;
 /// cierra el historial anterior, y que un estado no asignable (Dañado,
 /// Perdido, etc.) bloquee la asignación.
 /// </summary>
-public class AssetUnitServiceTests
+public class AssetUnitServiceTests : IDisposable
 {
     private readonly Mock<IAssetUnitRepository> _assetUnits = new();
     private readonly Mock<IProductRepository> _products = new();
@@ -30,9 +30,25 @@ public class AssetUnitServiceTests
     private readonly Mock<IUnitOfWork> _unitOfWork = new();
     private readonly Mock<IValidator<AssetUnitFormDto>> _validator = new();
     private readonly AssetUnitService _service;
+    private readonly string _evidencePath = Path.Combine(Path.GetTempPath(), $"custody-test-{Guid.NewGuid():N}.png");
+
+    private readonly string _secondEvidencePath = Path.Combine(Path.GetTempPath(), $"custody-test-{Guid.NewGuid():N}.png");
+    private CustodyEvidenceDto Evidence(string condition) => new(condition, new[] { _evidencePath });
+    private CustodyEvidenceDto ReturnEvidence(string condition) => new(condition, new[] { _secondEvidencePath });
+
+    public void Dispose()
+    {
+        File.Delete(_evidencePath);
+        File.Delete(_secondEvidencePath);
+        GC.SuppressFinalize(this);
+    }
 
     public AssetUnitServiceTests()
     {
+        File.WriteAllBytes(_evidencePath, Convert.FromBase64String("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jM8sAAAAASUVORK5CYII="));
+        File.Copy(_evidencePath, _secondEvidencePath);
+        _photoStorage.Setup(s => s.SaveAsync(It.IsAny<int>(), It.Is<string>(path => path == _evidencePath || path == _secondEvidencePath), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(() => $"1/{Guid.NewGuid():N}.png");
         _validator.Setup(v => v.ValidateAsync(It.IsAny<AssetUnitFormDto>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new ValidationResult());
 
@@ -131,12 +147,14 @@ public class AssetUnitServiceTests
         _assetUnits.Setup(a => a.GetByIdWithDetailsAsync(1, It.IsAny<CancellationToken>())).ReturnsAsync(unit);
         SetupActivePerson(10, "Ana");
 
-        var result = await _service.AssignToPersonAsync(1, 10, "Entrega inicial");
+        var result = await _service.AssignToPersonAsync(1, 10, "Entrega inicial", Evidence("Sem danos"));
 
         result.IsSuccess.Should().BeTrue();
         unit.Status.Should().Be(AssetStatus.EnUso);
         unit.AssignedPersonId.Should().Be(10);
         unit.AssignmentLogs.Should().ContainSingle(l => l.PersonId == 10 && l.ReturnedAt == null);
+        unit.AssignmentLogs.Single().DeliveryCondition.Should().Be("Sem danos");
+        unit.Photos.Should().ContainSingle(p => p.IsReturnEvidence == false && p.AssignmentLog == unit.AssignmentLogs.Single());
     }
 
     [Fact]
@@ -150,13 +168,19 @@ public class AssetUnitServiceTests
         _assetUnits.Setup(a => a.GetByIdWithDetailsAsync(1, It.IsAny<CancellationToken>())).ReturnsAsync(unit);
         SetupActivePerson(20, "Carlos");
 
-        var result = await _service.AssignToPersonAsync(1, 20, null);
+        var result = await _service.AssignToPersonAsync(1, 20, null, Evidence("Bom estado"), ReturnEvidence("Riscos leves"));
 
         result.IsSuccess.Should().BeTrue();
         unit.AssignedPersonId.Should().Be(20);
         unit.AssignmentLogs.Should().HaveCount(2);
         unit.AssignmentLogs.Single(l => l.PersonId == 10).ReturnedAt.Should().NotBeNull();
         unit.AssignmentLogs.Single(l => l.PersonId == 20).ReturnedAt.Should().BeNull();
+        unit.AssignmentLogs.Single(l => l.PersonId == 10).ReturnCondition.Should().Be("Riscos leves");
+        unit.AssignmentLogs.Single(l => l.PersonId == 20).DeliveryCondition.Should().Be("Bom estado");
+        unit.Photos.Should().HaveCount(2);
+        unit.Photos.Should().ContainSingle(p => p.IsReturnEvidence == true && p.AssignmentLog == unit.AssignmentLogs.Single(l => l.PersonId == 10));
+        unit.Photos.Should().ContainSingle(p => p.IsReturnEvidence == false && p.AssignmentLog == unit.AssignmentLogs.Single(l => l.PersonId == 20));
+        unit.Photos.Select(p => p.FilePath).Should().OnlyHaveUniqueItems();
     }
 
     [Theory]
@@ -171,7 +195,7 @@ public class AssetUnitServiceTests
         _assetUnits.Setup(a => a.GetByIdWithDetailsAsync(1, It.IsAny<CancellationToken>())).ReturnsAsync(unit);
         SetupActivePerson(10, "Ana");
 
-        var result = await _service.AssignToPersonAsync(1, 10, null);
+        var result = await _service.AssignToPersonAsync(1, 10, null, Evidence("Bom estado"));
 
         result.IsSuccess.Should().BeFalse();
     }
@@ -185,7 +209,7 @@ public class AssetUnitServiceTests
         _assetUnits.Setup(a => a.GetByIdWithDetailsAsync(1, It.IsAny<CancellationToken>())).ReturnsAsync(unit);
         SetupActivePerson(10, "Ana");
 
-        var result = await _service.AssignToPersonAsync(1, 10, null);
+        var result = await _service.AssignToPersonAsync(1, 10, null, Evidence("Bom estado"));
 
         result.IsSuccess.Should().BeFalse();
     }
@@ -199,12 +223,14 @@ public class AssetUnitServiceTests
         unit.AssignmentLogs.Add(new AssetAssignmentLog { AssetUnitId = 1, PersonId = 10, AssignedAt = DateTime.Now.AddDays(-5) });
         _assetUnits.Setup(a => a.GetByIdWithDetailsAsync(1, It.IsAny<CancellationToken>())).ReturnsAsync(unit);
 
-        var result = await _service.ReturnAsync(1, "Devuelto en buen estado");
+        var result = await _service.ReturnAsync(1, "Devuelto en buen estado", Evidence("Bom estado"));
 
         result.IsSuccess.Should().BeTrue();
         unit.Status.Should().Be(AssetStatus.Disponible);
         unit.AssignedPersonId.Should().BeNull();
         unit.AssignmentLogs.Single().ReturnedAt.Should().NotBeNull();
+        unit.AssignmentLogs.Single().ReturnCondition.Should().Be("Bom estado");
+        unit.Photos.Should().ContainSingle(p => p.IsReturnEvidence == true);
     }
 
     [Fact]
@@ -283,5 +309,121 @@ public class AssetUnitServiceTests
 
         result.IsSuccess.Should().BeFalse();
         _assetUnits.Verify(a => a.Remove(It.IsAny<AssetUnit>()), Times.Never);
+    }
+
+    [Fact]
+    public async Task Entrega_sem_evidencia_nao_altera_custodia()
+    {
+        var unit = AvailableUnit();
+        _assetUnits.Setup(a => a.GetByIdWithDetailsAsync(1, It.IsAny<CancellationToken>())).ReturnsAsync(unit);
+        SetupActivePerson(10, "Ana");
+        var result = await _service.AssignToPersonAsync(1, 10, null);
+        result.IsSuccess.Should().BeFalse();
+        unit.AssignmentLogs.Should().BeEmpty();
+        unit.AssignedPersonId.Should().BeNull();
+        _unitOfWork.Verify(u => u.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Never);
+    }
+
+    [Fact]
+    public async Task Transferencia_sem_fotos_de_devolucao_nao_fecha_custodia()
+    {
+        var unit = AvailableUnit();
+        unit.Status = AssetStatus.EnUso;
+        unit.AssignedPersonId = 10;
+        unit.AssignmentLogs.Add(new AssetAssignmentLog { AssetUnitId = 1, PersonId = 10, AssignedAt = DateTime.Now.AddDays(-1) });
+        _assetUnits.Setup(a => a.GetByIdWithDetailsAsync(1, It.IsAny<CancellationToken>())).ReturnsAsync(unit);
+        SetupActivePerson(20, "Carlos");
+        var result = await _service.AssignToPersonAsync(1, 20, null, Evidence("Bom estado"));
+        result.IsSuccess.Should().BeFalse();
+        unit.AssignedPersonId.Should().Be(10);
+        unit.AssignmentLogs.Single().ReturnedAt.Should().BeNull();
+        _unitOfWork.Verify(u => u.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Never);
+    }
+
+    [Fact]
+    public async Task Devolucao_sem_evidencia_mantem_custodia()
+    {
+        var unit = AvailableUnit();
+        unit.AssignedPersonId = 10;
+        unit.Status = AssetStatus.EnUso;
+        unit.AssignmentLogs.Add(new AssetAssignmentLog { AssetUnitId = 1, PersonId = 10 });
+        _assetUnits.Setup(a => a.GetByIdWithDetailsAsync(1, It.IsAny<CancellationToken>())).ReturnsAsync(unit);
+        var result = await _service.ReturnAsync(1, null);
+        result.IsSuccess.Should().BeFalse();
+        unit.AssignmentLogs.Single().ReturnedAt.Should().BeNull();
+        unit.AssignedPersonId.Should().Be(10);
+    }
+
+    [Fact]
+    public async Task Evidencia_confirmada_nao_pode_ser_excluida_nem_exposta_no_portal()
+    {
+        var photo = new AssetUnitPhoto { Id = 7, AssetUnitId = 1, AssignmentLogId = 3, IsReturnEvidence = false, FilePath = "1/evidence.png" };
+        _assetUnits.Setup(a => a.GetPhotoByIdAsync(7, It.IsAny<CancellationToken>())).ReturnsAsync(photo);
+        (await _service.RemovePhotoAsync(7)).IsSuccess.Should().BeFalse();
+        (await _service.GetCatalogPhotoFileAsync(7)).IsSuccess.Should().BeFalse();
+        _assetUnits.Verify(a => a.RemovePhoto(It.IsAny<AssetUnitPhoto>()), Times.Never);
+        _photoStorage.Verify(s => s.Delete(It.IsAny<string>()), Times.Never);
+    }
+
+    [Fact]
+    public async Task Ativo_com_historico_pode_ser_baixado_mas_nao_excluido()
+    {
+        var unit = AvailableUnit();
+        unit.AssignmentLogs.Add(new AssetAssignmentLog { AssetUnitId = 1, PersonId = 10, ReturnedAt = DateTime.Now });
+        _assetUnits.Setup(a => a.GetByIdWithDetailsAsync(1, It.IsAny<CancellationToken>())).ReturnsAsync(unit);
+        (await _service.DeleteAsync(1)).IsSuccess.Should().BeFalse();
+        (await _service.RetireAsync(1)).IsSuccess.Should().BeTrue();
+        unit.Status.Should().Be(AssetStatus.Descartado);
+        unit.RetiredAt.Should().NotBeNull();
+        unit.AssignmentLogs.Should().HaveCount(1);
+        _assetUnits.Verify(a => a.Remove(It.IsAny<AssetUnit>()), Times.Never);
+    }
+
+    [Fact]
+    public async Task Falha_ao_copiar_a_segunda_evidencia_nao_fecha_custodia_anterior()
+    {
+        var unit = AvailableUnit();
+        unit.Status = AssetStatus.EnUso;
+        unit.AssignedPersonId = 10;
+        unit.AssignmentLogs.Add(new AssetAssignmentLog { AssetUnitId = 1, PersonId = 10, AssignedAt = DateTime.Now.AddDays(-1) });
+        _assetUnits.Setup(a => a.GetByIdWithDetailsAsync(1, It.IsAny<CancellationToken>())).ReturnsAsync(unit);
+        SetupActivePerson(20, "Carlos");
+        _photoStorage.Setup(s => s.SaveAsync(1, _secondEvidencePath, It.IsAny<CancellationToken>())).ReturnsAsync("1/return.png");
+        _photoStorage.Setup(s => s.SaveAsync(1, _evidencePath, It.IsAny<CancellationToken>())).ThrowsAsync(new IOException("Falha de cópia simulada"));
+        var result = await _service.AssignToPersonAsync(1, 20, null, Evidence("Novo"), ReturnEvidence("Usado"));
+        result.IsSuccess.Should().BeFalse();
+        unit.AssignedPersonId.Should().Be(10);
+        unit.AssignmentLogs.Single().ReturnedAt.Should().BeNull();
+        unit.Photos.Should().BeEmpty();
+        _photoStorage.Verify(s => s.Delete("1/return.png"), Times.Once);
+        _unitOfWork.Verify(u => u.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Never);
+    }
+
+    [Fact]
+    public async Task Transferencia_nao_reutiliza_o_mesmo_arquivo_nos_dois_eventos()
+    {
+        var unit = AvailableUnit();
+        unit.Status = AssetStatus.EnUso;
+        unit.AssignedPersonId = 10;
+        unit.AssignmentLogs.Add(new AssetAssignmentLog { AssetUnitId = 1, PersonId = 10 });
+        _assetUnits.Setup(a => a.GetByIdWithDetailsAsync(1, It.IsAny<CancellationToken>())).ReturnsAsync(unit);
+        SetupActivePerson(20, "Carlos");
+        var result = await _service.AssignToPersonAsync(1, 20, null, Evidence("Entrega"), Evidence("Devolução"));
+        result.IsSuccess.Should().BeFalse();
+        unit.AssignedPersonId.Should().Be(10);
+        unit.Photos.Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task Entrega_permite_varias_fotografias_no_mesmo_evento()
+    {
+        var unit = AvailableUnit();
+        _assetUnits.Setup(a => a.GetByIdWithDetailsAsync(1, It.IsAny<CancellationToken>())).ReturnsAsync(unit);
+        SetupActivePerson(10, "Ana");
+        var evidence = new CustodyEvidenceDto("Bom estado", new[] { _evidencePath, _secondEvidencePath });
+        (await _service.AssignToPersonAsync(1, 10, null, evidence)).IsSuccess.Should().BeTrue();
+        unit.Photos.Should().HaveCount(2);
+        unit.Photos.Should().OnlyContain(p => p.IsReturnEvidence == false && p.AssignmentLog == unit.AssignmentLogs.Single());
+        unit.Photos.Select(p => p.FilePath).Should().OnlyHaveUniqueItems();
     }
 }

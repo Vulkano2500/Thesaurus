@@ -93,6 +93,7 @@ public class AssetUnitService : IAssetUnitService
         }
 
         var photos = unit.Photos
+            .Where(p => p.AssignmentLogId == null)
             .OrderBy(p => p.TakenAt)
             .Select(p => new AssetCatalogPhotoDto(p.Id, p.Notes, p.TakenAt))
             .ToList();
@@ -139,7 +140,7 @@ public class AssetUnitService : IAssetUnitService
     public async Task<Result<AssetCatalogPhotoFileDto>> GetCatalogPhotoFileAsync(int photoId, CancellationToken cancellationToken = default)
     {
         var photo = await _assetUnits.GetPhotoByIdAsync(photoId, cancellationToken);
-        if (photo is null)
+        if (photo is null || photo.AssignmentLogId is not null)
         {
             return Result.Failure<AssetCatalogPhotoFileDto>("La foto ya no existe.");
         }
@@ -166,18 +167,34 @@ public class AssetUnitService : IAssetUnitService
     {
         var photos = unit.Photos
             .OrderBy(p => p.TakenAt)
-            .Select(p => new AssetUnitPhotoDto(p.Id, p.AssetUnitId, p.FilePath, _photoStorage.GetFullPath(p.FilePath), p.Notes, p.TakenAt))
+            .Select(p => new AssetUnitPhotoDto(p.Id, p.AssetUnitId, p.FilePath, _photoStorage.GetFullPath(p.FilePath), p.Notes, p.TakenAt, p.AssignmentLogId, p.IsReturnEvidence))
             .ToList();
 
         var history = unit.AssignmentLogs
             .OrderByDescending(l => l.AssignedAt)
             .Select(l => new AssetAssignmentLogDto(
                 l.Id, l.AssetUnitId, l.PersonId,
-                $"{l.Person.FirstName} {l.Person.LastName}",
+                l.CustodianName ?? (l.Person is null ? "Responsável não identificado" : $"{l.Person.FirstName} {l.Person.LastName}"),
                 l.AssignedAt, l.ReturnedAt, l.Notes))
             .ToList();
 
-        return new AssetUnitDetailDto(ToDto(unit, unit.Product.Name), photos, history);
+        var timeline = new List<AssetTimelineItemDto>();
+        foreach (var log in unit.AssignmentLogs.OrderByDescending(l => l.AssignedAt).ThenByDescending(l => l.Id))
+        {
+            var name = log.CustodianName ?? (log.Person is null ? "Responsável não identificado" : $"{log.Person.FirstName} {log.Person.LastName}");
+            timeline.Add(new(log.AssignedAt, "Entrega em custódia", name, log.DeliveryCondition, log.Notes,
+                photos.Where(p => p.AssignmentLogId == log.Id && p.IsReturnEvidence == false).ToList()));
+            if (log.ReturnedAt is DateTime returnedAt)
+                timeline.Add(new(returnedAt, "Devolução de custódia", name, log.ReturnCondition, log.ReturnNotes,
+                    photos.Where(p => p.AssignmentLogId == log.Id && p.IsReturnEvidence == true).ToList()));
+        }
+        if (unit.RegisteredAt is DateTime registeredAt)
+            timeline.Add(new(registeredAt, "Cadastro patrimonial", null, null, null, Array.Empty<AssetUnitPhotoDto>()));
+        if (unit.RetiredAt is DateTime retiredAt)
+            timeline.Add(new(retiredAt, "Baixa patrimonial", null, null, null, Array.Empty<AssetUnitPhotoDto>()));
+        return new AssetUnitDetailDto(ToDto(unit, unit.Product.Name),
+            photos.Where(p => p.AssignmentLogId == null).ToList(), history,
+            timeline.OrderByDescending(e => e.OccurredAt).ThenBy(e => e.Title == "Entrega em custódia" ? 0 : 1).ToList());
     }
 
     public async Task<Result<AssetUnitDto>> CreateAsync(AssetUnitFormDto form, CancellationToken cancellationToken = default)
@@ -223,6 +240,7 @@ public class AssetUnitService : IAssetUnitService
             ProductId = product.Id,
             AssetCode = assetCode,
             Status = AssetStatus.Disponible,
+            RegisteredAt = DateTime.Now,
             Notes = string.IsNullOrWhiteSpace(form.Notes) ? null : form.Notes.Trim()
         };
 
@@ -232,7 +250,7 @@ public class AssetUnitService : IAssetUnitService
         return Result.Success(ToDto(unit, product.Name));
     }
 
-    public async Task<Result> AssignToPersonAsync(int assetUnitId, int personId, string? notes, CancellationToken cancellationToken = default)
+    public async Task<Result> AssignToPersonAsync(int assetUnitId, int personId, string? notes, CustodyEvidenceDto? delivery = null, CustodyEvidenceDto? previousReturn = null, CancellationToken cancellationToken = default)
     {
         var unit = await _assetUnits.GetByIdWithDetailsAsync(assetUnitId, cancellationToken);
         if (unit is null)
@@ -256,35 +274,118 @@ public class AssetUnitService : IAssetUnitService
             return Result.Failure($"Esta unidad ya está asignada a {person.FirstName} {person.LastName}.");
         }
 
-        // Reasignación en un solo paso (criterio de aceptación #5 del
-        // documento): si ya estaba con otra persona, se cierra ese registro de
-        // historial antes de abrir el nuevo — nunca puede haber dos registros
-        // activos (ReturnedAt == null) para la misma unidad a la vez.
-        var activeLog = unit.AssignmentLogs.FirstOrDefault(l => l.ReturnedAt is null);
+        var activeLogs = unit.AssignmentLogs.Where(l => l.ReturnedAt is null).ToList();
+        var activeLog = activeLogs.FirstOrDefault();
+        if (activeLogs.Count > 1 || activeLog?.PersonId != unit.AssignedPersonId)
+            return Result.Failure("A custódia atual possui um histórico inconsistente. Verifique o registro antes de transferir.");
+        if (!ValidEvidence(delivery) || (activeLog is not null && !ValidEvidence(previousReturn)))
+            return Result.Failure("Informe a condição física e anexe fotos para cada entrega e devolução.");
+        if (activeLog is not null && delivery!.PhotoPaths.Select(Path.GetFullPath)
+            .Intersect(previousReturn!.PhotoPaths.Select(Path.GetFullPath), StringComparer.OrdinalIgnoreCase).Any())
+            return Result.Failure("Selecione fotografias distintas para a devolução e para a nova entrega.");
+
+        var now = DateTime.Now;
+        var newLog = new AssetAssignmentLog
+        {
+            AssetUnitId = unit.Id, PersonId = personId, AssignedAt = now,
+            CustodianName = $"{person.FirstName} {person.LastName}",
+            Notes = notes?.Trim(), DeliveryCondition = delivery!.Condition.Trim()
+        };
+        var staged = new List<AssetUnitPhoto>();
+        try
+        {
+            if (activeLog is not null)
+                await StageEvidenceAsync(unit.Id, activeLog, previousReturn!, true, now, staged, cancellationToken);
+            await StageEvidenceAsync(unit.Id, newLog, delivery!, false, now, staged, cancellationToken);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            CleanupEvidence(staged);
+            return Result.Failure("Não foi possível copiar as fotografias. Nenhuma custódia foi alterada.");
+        }
+        catch { CleanupEvidence(staged); throw; }
+        var oldPerson = unit.AssignedPersonId;
+        var oldStatus = unit.Status;
+        var oldUpdated = unit.UpdatedAt;
+        var oldReturn = activeLog?.ReturnCondition;
         if (activeLog is not null)
         {
-            activeLog.ReturnedAt = DateTime.Now;
+            activeLog.ReturnedAt = now;
+            activeLog.ReturnCondition = previousReturn!.Condition.Trim();
         }
-
-        unit.AssignmentLogs.Add(new AssetAssignmentLog
-        {
-            AssetUnitId = unit.Id,
-            PersonId = personId,
-            AssignedAt = DateTime.Now,
-            Notes = string.IsNullOrWhiteSpace(notes) ? null : notes.Trim()
-        });
-
+        unit.AssignmentLogs.Add(newLog);
+        foreach (var photo in staged) unit.Photos.Add(photo);
         unit.AssignedPersonId = personId;
         unit.Status = AssetStatus.EnUso;
-        unit.UpdatedAt = DateTime.Now;
-
-        _assetUnits.Update(unit);
-        await _unitOfWork.SaveChangesAsync(cancellationToken);
-
+        unit.UpdatedAt = now;
+        try
+        {
+            _assetUnits.Update(unit);
+            await _unitOfWork.SaveChangesAsync(cancellationToken);
+        }
+        catch
+        {
+            // Keep copied files on uncertain commit; never leave a committed row without its file.
+            _assetUnits.DetachCustodyGraph(unit.Id);
+            foreach (var photo in staged) unit.Photos.Remove(photo);
+            unit.AssignmentLogs.Remove(newLog);
+            if (activeLog is not null) { activeLog.ReturnedAt = null; activeLog.ReturnCondition = oldReturn; }
+            unit.AssignedPersonId = oldPerson; unit.Status = oldStatus; unit.UpdatedAt = oldUpdated;
+            throw;
+        }
         return Result.Success();
     }
 
-    public async Task<Result> ReturnAsync(int assetUnitId, string? notes, CancellationToken cancellationToken = default)
+    private static bool ValidEvidence(CustodyEvidenceDto? evidence) =>
+        evidence is not null && !string.IsNullOrWhiteSpace(evidence.Condition) &&
+        evidence.PhotoPaths.Count > 0 && evidence.PhotoPaths.All(IsImageFile);
+
+    // The desktop dialog also decodes the image. Check the file signature here
+    // so other callers cannot confirm a custody with a renamed text file.
+    private static bool IsImageFile(string path)
+    {
+        try
+        {
+            using var stream = File.OpenRead(path);
+            using var reader = new BinaryReader(stream);
+            var bytes = reader.ReadBytes(8);
+            return Path.GetExtension(path).ToLowerInvariant() switch
+            {
+                ".jpg" or ".jpeg" => bytes.Length >= 3 && bytes[0] == 0xff && bytes[1] == 0xd8 && bytes[2] == 0xff,
+                ".png" => bytes.SequenceEqual(new byte[] { 137, 80, 78, 71, 13, 10, 26, 10 }),
+                ".bmp" => bytes.Length >= 2 && bytes[0] == 0x42 && bytes[1] == 0x4d,
+                _ => false
+            };
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException)
+        {
+            return false;
+        }
+    }
+
+    private async Task StageEvidenceAsync(int assetId, AssetAssignmentLog log, CustodyEvidenceDto evidence,
+        bool isReturn, DateTime now, List<AssetUnitPhoto> staged, CancellationToken cancellationToken)
+    {
+        foreach (var source in evidence.PhotoPaths)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            var path = await _photoStorage.SaveAsync(assetId, source, cancellationToken);
+            staged.Add(new AssetUnitPhoto { AssetUnitId = assetId, AssignmentLog = log, AssignmentLogId = log.Id > 0 ? log.Id : null,
+                IsReturnEvidence = isReturn, FilePath = path, TakenAt = now });
+        }
+    }
+
+    private void CleanupEvidence(IEnumerable<AssetUnitPhoto> photos)
+    {
+        foreach (var photo in photos)
+        {
+            try { _photoStorage.Delete(photo.FilePath); }
+            catch (IOException) { }
+            catch (UnauthorizedAccessException) { }
+        }
+    }
+
+    public async Task<Result> ReturnAsync(int assetUnitId, string? notes, CustodyEvidenceDto? evidence = null, CancellationToken cancellationToken = default)
     {
         var unit = await _assetUnits.GetByIdWithDetailsAsync(assetUnitId, cancellationToken);
         if (unit is null)
@@ -297,38 +398,46 @@ public class AssetUnitService : IAssetUnitService
             return Result.Failure("Esta unidad no está asignada a nadie actualmente.");
         }
 
-        var activeLog = unit.AssignmentLogs.FirstOrDefault(l => l.ReturnedAt is null);
-        if (activeLog is not null)
+        var activeLogs = unit.AssignmentLogs.Where(l => l.ReturnedAt is null).ToList();
+        var activeLog = activeLogs.FirstOrDefault();
+        if (activeLogs.Count != 1 || activeLog is null || activeLog.PersonId != unit.AssignedPersonId)
+            return Result.Failure("A custódia atual possui um histórico inconsistente. Verifique o registro antes da devolução.");
+        if (!ValidEvidence(evidence))
+            return Result.Failure("Informe a condição física e anexe fotos da devolução.");
+        var now = DateTime.Now;
+        var staged = new List<AssetUnitPhoto>();
+        try { await StageEvidenceAsync(unit.Id, activeLog, evidence!, true, now, staged, cancellationToken); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            activeLog.ReturnedAt = DateTime.Now;
-            if (!string.IsNullOrWhiteSpace(notes))
-            {
-                // Se agrega a la nota existente en vez de pisarla: la nota del
-                // historial puede tener contexto de cuando se asignó, y la
-                // devolución suma información, no la reemplaza.
-                activeLog.Notes = string.IsNullOrWhiteSpace(activeLog.Notes)
-                    ? notes.Trim()
-                    : $"{activeLog.Notes} | Devolución: {notes.Trim()}";
-            }
+            CleanupEvidence(staged);
+            return Result.Failure("Não foi possível copiar as fotografias. Nenhuma custódia foi alterada.");
         }
-
+        catch { CleanupEvidence(staged); throw; }
+        var oldPerson = unit.AssignedPersonId;
+        var oldStatus = unit.Status;
+        var oldUpdated = unit.UpdatedAt;
+        var oldCondition = activeLog.ReturnCondition;
+        var oldNotes = activeLog.ReturnNotes;
+        activeLog.ReturnedAt = now;
+        activeLog.ReturnCondition = evidence!.Condition.Trim();
+        activeLog.ReturnNotes = notes?.Trim();
+        foreach (var photo in staged) unit.Photos.Add(photo);
         unit.AssignedPersonId = null;
-        // Solo vuelve a Disponible si no tenía un problema físico previo — si
-        // alguien la había marcado Dañada mientras estaba en uso, devolverla no
-        // debería "curarla" automáticamente. En la práctica, NonAssignableStatuses
-        // ya impide llegar hasta acá con esos estados salvo que se haya marcado
-        // el daño DESPUÉS de asignarla, caso que si se diera, se resuelve
-        // igual: la devolución no debe reescribir un estado de daño ya registrado.
-        if (!NonAssignableStatuses.Contains(unit.Status))
+        if (!NonAssignableStatuses.Contains(unit.Status)) unit.Status = AssetStatus.Disponible;
+        unit.UpdatedAt = now;
+        try
         {
-            unit.Status = AssetStatus.Disponible;
+            _assetUnits.Update(unit);
+            await _unitOfWork.SaveChangesAsync(cancellationToken);
         }
-
-        unit.UpdatedAt = DateTime.Now;
-
-        _assetUnits.Update(unit);
-        await _unitOfWork.SaveChangesAsync(cancellationToken);
-
+        catch
+        {
+            _assetUnits.DetachCustodyGraph(unit.Id);
+            foreach (var photo in staged) unit.Photos.Remove(photo);
+            activeLog.ReturnedAt = null; activeLog.ReturnCondition = oldCondition; activeLog.ReturnNotes = oldNotes;
+            unit.AssignedPersonId = oldPerson; unit.Status = oldStatus; unit.UpdatedAt = oldUpdated;
+            throw;
+        }
         return Result.Success();
     }
 
@@ -377,6 +486,8 @@ public class AssetUnitService : IAssetUnitService
             return Result.Failure("La foto ya no existe.");
         }
 
+        if (photo.AssignmentLogId is not null)
+            return Result.Failure("As evidências de custódia confirmadas não podem ser excluídas.");
         _assetUnits.RemovePhoto(photo);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
@@ -386,6 +497,24 @@ public class AssetUnitService : IAssetUnitService
         // base apuntando a un archivo que ya no existe.
         _photoStorage.Delete(photo.FilePath);
 
+        return Result.Success();
+    }
+
+    public async Task<Result> RetireAsync(int assetUnitId, CancellationToken cancellationToken = default)
+    {
+        var unit = await _assetUnits.GetByIdWithDetailsAsync(assetUnitId, cancellationToken);
+        if (unit is null) return Result.Failure("O ativo não existe.");
+        if (unit.AssignedPersonId is not null || unit.AssignmentLogs.Any(l => l.ReturnedAt is null))
+            return Result.Failure("Devolva o ativo antes de registrar a baixa.");
+        if (unit.Status == AssetStatus.Descartado) return Result.Failure("O ativo já está baixado.");
+        unit.Status = AssetStatus.Descartado;
+        unit.RetiredAt = unit.UpdatedAt = DateTime.Now;
+        try
+        {
+            _assetUnits.Update(unit);
+            await _unitOfWork.SaveChangesAsync(cancellationToken);
+        }
+        catch { _assetUnits.DetachCustodyGraph(unit.Id); throw; }
         return Result.Success();
     }
 
@@ -402,12 +531,10 @@ public class AssetUnitService : IAssetUnitService
             return Result.Failure("Esta unidad está asignada a una persona — devolvela antes de eliminarla.");
         }
 
-        // Igual que en RemovePhotoAsync: los archivos físicos se borran DESPUÉS
-        // de confirmar el guardado en base (no antes), para no quedarnos sin
-        // archivo si el guardado fallara. Los registros de Photos y
-        // AssignmentLogs en la base se van solos con el cascade delete de EF
-        // Core sobre AssetUnit; solo los archivos físicos hay que borrarlos
-        // nosotros a mano.
+        // Custody and retirement history must be retained. Only a unit without
+        // such history can be removed to correct an erroneous registration.
+        if (unit.AssignmentLogs.Count > 0 || unit.RetiredAt is not null || unit.Photos.Any(p => p.AssignmentLogId is not null))
+            return Result.Failure("O ativo possui histórico. Registre a baixa patrimonial em vez de excluí-lo.");
         var photoPaths = unit.Photos.Select(p => p.FilePath).ToList();
 
         _assetUnits.Remove(unit);
