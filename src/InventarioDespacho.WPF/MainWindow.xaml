@@ -1,0 +1,259 @@
+<Window x:Class="InventarioDespacho.WPF.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:loc="clr-namespace:InventarioDespacho.WPF.Localization"
+        xmlns:iconPacks="http://metro.mahapps.com/winfx/xaml/iconpacks"
+        Title="Thesaurus GAC"
+        Icon="/Assets/app.ico"
+        Height="700"
+        Width="1150"
+        MinHeight="560"
+        MinWidth="900"
+        WindowStartupLocation="CenterScreen">
+
+    <Window.Resources>
+        <!--
+            Ítem de navegación del sidebar: ícono + texto + hover con
+            transición corta + franja de acento a la izquierda cuando está
+            seleccionado. Un solo estilo reutilizado por cada botón —
+            "Consistencia" (sección del documento de rediseño): todos los
+            ítems del menú se ven y se comportan exactamente igual.
+        -->
+        <Style x:Key="NavButton" TargetType="Button">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Foreground" Value="{DynamicResource Brush.AccentText}" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Padding" Value="16,10" />
+            <Setter Property="HorizontalContentAlignment" Value="Left" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="Margin" Value="8,1" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Grid>
+                            <Border x:Name="SelectedBar"
+                                    Width="3"
+                                    HorizontalAlignment="Left"
+                                    Background="{DynamicResource Brush.AccentText}"
+                                    CornerRadius="0,2,2,0"
+                                    Opacity="0" />
+                            <Border x:Name="Bg"
+                                    Background="Transparent"
+                                    CornerRadius="6"
+                                    Margin="6,0,6,0">
+                                <ContentPresenter Margin="{TemplateBinding Padding}" VerticalAlignment="Center" />
+                            </Border>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Trigger.EnterActions>
+                                    <BeginStoryboard>
+                                        <Storyboard>
+                                            <ColorAnimation Storyboard.TargetName="Bg" Storyboard.TargetProperty="(Border.Background).(SolidColorBrush.Color)" To="#20FFFFFF" Duration="0:0:0.12" />
+                                        </Storyboard>
+                                    </BeginStoryboard>
+                                </Trigger.EnterActions>
+                                <Trigger.ExitActions>
+                                    <BeginStoryboard>
+                                        <Storyboard>
+                                            <ColorAnimation Storyboard.TargetName="Bg" Storyboard.TargetProperty="(Border.Background).(SolidColorBrush.Color)" To="#00FFFFFF" Duration="0:0:0.12" />
+                                        </Storyboard>
+                                    </BeginStoryboard>
+                                </Trigger.ExitActions>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="NavIcon" TargetType="iconPacks:PackIconMaterial">
+            <Setter Property="Width" Value="18" />
+            <Setter Property="Height" Value="18" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Foreground" Value="{DynamicResource Brush.AccentText}" />
+            <Setter Property="Opacity" Value="0.85" />
+        </Style>
+
+        <Style x:Key="NavLabel" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{DynamicResource Brush.AccentText}" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Margin" Value="12,0,0,0" />
+        </Style>
+    </Window.Resources>
+
+    <Grid Background="{DynamicResource Brush.Background}">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="220" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <!-- Sidebar: fondo de acento (mismo color en ambos temas, ver
+             Theming/) — es la identidad visual de la marca, no cambia entre
+             tema claro/oscuro. -->
+        <Border Grid.Column="0" Background="{DynamicResource Brush.Accent}">
+            <DockPanel LastChildFill="True">
+
+                <!-- Logo: centrado horizontalmente (a diferencia del resto del
+                     sidebar, que va alineado a la izquierda) — HorizontalAlignment
+                     acá pisa el DockPanel.Dock del padre, así que solo afecta a
+                     este Border, no a los botones de navegación de abajo. -->
+                <Border DockPanel.Dock="Top" Padding="20,24,20,20" HorizontalAlignment="Center">
+                    <Image Source="/Assets/logo-sidebar.png"
+                           Height="77"
+                           Stretch="Uniform"
+                           RenderOptions.BitmapScalingMode="HighQuality" />
+                </Border>
+
+                <ScrollViewer Style="{StaticResource ScrollViewer.Modern}" VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="0,4,0,16">
+
+                        <Button Style="{StaticResource NavButton}" Command="{Binding ShowDashboardCommand}">
+                            <StackPanel Orientation="Horizontal">
+                                <iconPacks:PackIconMaterial Kind="ViewDashboard" Style="{StaticResource NavIcon}" />
+                                <TextBlock Text="{Binding Source={x:Static loc:Strings.Instance}, Path=NavDashboard}" Style="{StaticResource NavLabel}" />
+                            </StackPanel>
+                        </Button>
+
+                        <Button Style="{StaticResource NavButton}" Command="{Binding ShowComparisonCommand}">
+                            <StackPanel Orientation="Horizontal">
+                                <iconPacks:PackIconMaterial Kind="ChartLine" Style="{StaticResource NavIcon}" />
+                                <TextBlock Text="{Binding Source={x:Static loc:Strings.Instance}, Path=NavComparison}" Style="{StaticResource NavLabel}" />
+                            </StackPanel>
+                        </Button>
+
+                        <Button Style="{StaticResource NavButton}" Command="{Binding ShowPredictionCommand}">
+                            <StackPanel Orientation="Horizontal">
+                                <iconPacks:PackIconMaterial Kind="TrendingUp" Style="{StaticResource NavIcon}" />
+                                <TextBlock Text="{Binding Source={x:Static loc:Strings.Instance}, Path=NavPrediction}" Style="{StaticResource NavLabel}" />
+                            </StackPanel>
+                        </Button>
+
+                        <Button Style="{StaticResource NavButton}" Command="{Binding ShowCalendarCommand}">
+                            <StackPanel Orientation="Horizontal">
+                                <iconPacks:PackIconMaterial Kind="CalendarMonth" Style="{StaticResource NavIcon}" />
+                                <TextBlock Text="{Binding Source={x:Static loc:Strings.Instance}, Path=NavCalendar}" Style="{StaticResource NavLabel}" />
+                            </StackPanel>
+                        </Button>
+
+                        <Button Style="{StaticResource NavButton}" Command="{Binding ShowReportsCommand}">
+                            <StackPanel Orientation="Horizontal">
+                                <iconPacks:PackIconMaterial Kind="ChartBar" Style="{StaticResource NavIcon}" />
+                                <TextBlock Text="{Binding Source={x:Static loc:Strings.Instance}, Path=NavReports}" Style="{StaticResource NavLabel}" />
+                            </StackPanel>
+                        </Button>
+
+                        <Border Height="1" Background="#20FFFFFF" Margin="16,10" />
+
+                        <Button Style="{StaticResource NavButton}" Command="{Binding ShowInventoryCommand}">
+                            <StackPanel Orientation="Horizontal">
+                                <iconPacks:PackIconMaterial Kind="PackageVariantClosed" Style="{StaticResource NavIcon}" />
+                                <TextBlock Text="{Binding Source={x:Static loc:Strings.Instance}, Path=NavInventory}" Style="{StaticResource NavLabel}" />
+                            </StackPanel>
+                        </Button>
+
+                        <Button Style="{StaticResource NavButton}" Command="{Binding ShowConsumptionCommand}">
+                            <StackPanel Orientation="Horizontal">
+                                <iconPacks:PackIconMaterial Kind="CartMinus" Style="{StaticResource NavIcon}" />
+                                <TextBlock Text="{Binding Source={x:Static loc:Strings.Instance}, Path=NavConsumption}" Style="{StaticResource NavLabel}" />
+                            </StackPanel>
+                        </Button>
+
+                        <Button Style="{StaticResource NavButton}" Command="{Binding ShowPersonsCommand}">
+                            <StackPanel Orientation="Horizontal">
+                                <iconPacks:PackIconMaterial Kind="AccountGroup" Style="{StaticResource NavIcon}" />
+                                <TextBlock Text="{Binding Source={x:Static loc:Strings.Instance}, Path=NavPersons}" Style="{StaticResource NavLabel}" />
+                            </StackPanel>
+                        </Button>
+
+                        <Button Style="{StaticResource NavButton}" Command="{Binding ShowPersonConsumptionCommand}">
+                            <StackPanel Orientation="Horizontal">
+                                <iconPacks:PackIconMaterial Kind="ChartBox" Style="{StaticResource NavIcon}" />
+                                <TextBlock Text="{Binding Source={x:Static loc:Strings.Instance}, Path=NavPersonConsumption}" Style="{StaticResource NavLabel}" />
+                            </StackPanel>
+                        </Button>
+
+                        <Button Style="{StaticResource NavButton}" Command="{Binding ShowSuppliersCommand}">
+                            <StackPanel Orientation="Horizontal">
+                                <iconPacks:PackIconMaterial Kind="TruckDelivery" Style="{StaticResource NavIcon}" />
+                                <TextBlock Text="{Binding Source={x:Static loc:Strings.Instance}, Path=NavSuppliers}" Style="{StaticResource NavLabel}" />
+                            </StackPanel>
+                        </Button>
+
+                        <Button Style="{StaticResource NavButton}" Command="{Binding ShowPurchasesCommand}">
+                            <StackPanel Orientation="Horizontal">
+                                <iconPacks:PackIconMaterial Kind="CartPlus" Style="{StaticResource NavIcon}" />
+                                <TextBlock Text="{Binding Source={x:Static loc:Strings.Instance}, Path=NavPurchases}" Style="{StaticResource NavLabel}" />
+                            </StackPanel>
+                        </Button>
+
+                        <Button Style="{StaticResource NavButton}" Command="{Binding ShowProductsCommand}">
+                            <StackPanel Orientation="Horizontal">
+                                <iconPacks:PackIconMaterial Kind="Barcode" Style="{StaticResource NavIcon}" />
+                                <TextBlock Text="{Binding Source={x:Static loc:Strings.Instance}, Path=NavProducts}" Style="{StaticResource NavLabel}" />
+                            </StackPanel>
+                        </Button>
+
+                        <Button Style="{StaticResource NavButton}" Command="{Binding ShowCategoriesCommand}">
+                            <StackPanel Orientation="Horizontal">
+                                <iconPacks:PackIconMaterial Kind="ShapeOutline" Style="{StaticResource NavIcon}" />
+                                <TextBlock Text="{Binding Source={x:Static loc:Strings.Instance}, Path=NavCategories}" Style="{StaticResource NavLabel}" />
+                            </StackPanel>
+                        </Button>
+
+                        <Border Height="1" Background="#20FFFFFF" Margin="16,10" />
+
+                        <Button Style="{StaticResource NavButton}" Command="{Binding ShowBackupCommand}">
+                            <StackPanel Orientation="Horizontal">
+                                <iconPacks:PackIconMaterial Kind="CloudUploadOutline" Style="{StaticResource NavIcon}" />
+                                <TextBlock Text="{Binding Source={x:Static loc:Strings.Instance}, Path=NavBackup}" Style="{StaticResource NavLabel}" />
+                            </StackPanel>
+                        </Button>
+
+                        <Button Style="{StaticResource NavButton}" Command="{Binding ShowSupplyRequestsCommand}">
+                            <StackPanel Orientation="Horizontal">
+                                <iconPacks:PackIconMaterial Kind="ClipboardTextOutline" Style="{StaticResource NavIcon}" />
+                                <TextBlock Text="{Binding Source={x:Static loc:Strings.Instance}, Path=NavSupplyRequests}" Style="{StaticResource NavLabel}" />
+                            </StackPanel>
+                        </Button>
+
+                        <Button Style="{StaticResource NavButton}" Command="{Binding ShowAssetUnitsCommand}">
+                            <StackPanel Orientation="Horizontal">
+                                <iconPacks:PackIconMaterial Kind="Laptop" Style="{StaticResource NavIcon}" />
+                                <TextBlock Text="{Binding Source={x:Static loc:Strings.Instance}, Path=NavAssetUnits}" Style="{StaticResource NavLabel}" />
+                            </StackPanel>
+                        </Button>
+
+                        <Button Style="{StaticResource NavButton}" Command="{Binding ShowAssetCatalogCommand}">
+                            <StackPanel Orientation="Horizontal">
+                                <iconPacks:PackIconMaterial Kind="QrcodeScan" Style="{StaticResource NavIcon}" />
+                                <TextBlock Text="{Binding Source={x:Static loc:Strings.Instance}, Path=NavAssetCatalog}" Style="{StaticResource NavLabel}" />
+                            </StackPanel>
+                        </Button>
+
+                        <Button Style="{StaticResource NavButton}" Command="{Binding ShowRemotePanelCommand}">
+                            <StackPanel Orientation="Horizontal">
+                                <iconPacks:PackIconMaterial Kind="MonitorDashboard" Style="{StaticResource NavIcon}" />
+                                <TextBlock Text="{Binding Source={x:Static loc:Strings.Instance}, Path=NavRemotePanel}" Style="{StaticResource NavLabel}" />
+                            </StackPanel>
+                        </Button>
+
+                        <Border Height="1" Background="#20FFFFFF" Margin="16,10" />
+
+                        <Button Style="{StaticResource NavButton}" Command="{Binding ShowSettingsCommand}">
+                            <StackPanel Orientation="Horizontal">
+                                <iconPacks:PackIconMaterial Kind="CogOutline" Style="{StaticResource NavIcon}" />
+                                <TextBlock Text="{Binding Source={x:Static loc:Strings.Instance}, Path=NavSettings}" Style="{StaticResource NavLabel}" />
+                            </StackPanel>
+                        </Button>
+
+                    </StackPanel>
+                </ScrollViewer>
+            </DockPanel>
+        </Border>
+
+        <ContentControl Grid.Column="1" Content="{Binding CurrentViewModel}" />
+    </Grid>
+</Window>

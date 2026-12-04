@@ -1,0 +1,35 @@
+<Window x:Class="InventarioDespacho.WPF.Views.Dialogs.AssetBarcodeWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Etiquetas de activos" Height="620" Width="760"
+        WindowStartupLocation="CenterOwner">
+    <DockPanel Margin="20">
+        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,16">
+            <TextBlock Text="Tipo de código:" VerticalAlignment="Center" Margin="0,0,12,0" FontWeight="Bold" />
+            <RadioButton x:Name="Code128RadioButton"
+                         Content="Código de barras (Code128)"
+                         GroupName="Symbology"
+                         IsChecked="True"
+                         Checked="OnSymbologyChanged"
+                         VerticalAlignment="Center"
+                         Margin="0,0,20,0" />
+            <RadioButton x:Name="QrRadioButton"
+                         Content="Código QR"
+                         GroupName="Symbology"
+                         Checked="OnSymbologyChanged"
+                         VerticalAlignment="Center" />
+        </StackPanel>
+
+        <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,16,0,0">
+            <TextBlock x:Name="StatusTextBlock" Foreground="#059669" VerticalAlignment="Center" Margin="0,0,16,0" />
+            <Button Content="Exportar PNG" Width="130" Margin="0,0,8,0" Padding="0,6" Click="OnExportClick" />
+            <Button Content="Imprimir" Width="130" Padding="0,6" Click="OnPrintClick" />
+        </StackPanel>
+
+        <Border DockPanel.Dock="Top" Background="#F3F4F6" BorderBrush="#E5E7EB" BorderThickness="1" Padding="16">
+            <ScrollViewer VerticalScrollBarVisibility="Auto" MaxHeight="420">
+                <WrapPanel x:Name="LabelsPanel" Background="White" />
+            </ScrollViewer>
+        </Border>
+    </DockPanel>
+</Window>

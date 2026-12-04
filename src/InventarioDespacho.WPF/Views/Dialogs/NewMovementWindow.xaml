@@ -1,0 +1,69 @@
+<Window x:Class="InventarioDespacho.WPF.Views.Dialogs.NewMovementWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:loc="clr-namespace:InventarioDespacho.WPF.Localization"
+        Title="Nuevo movimiento"
+        Height="520"
+        Width="440"
+        WindowStartupLocation="CenterOwner"
+        ResizeMode="NoResize">
+    <Grid Margin="20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <StackPanel Grid.Row="0">
+
+            <TextBlock Text="{Binding Source={x:Static loc:Strings.Instance}, Path=CommonProduct}" Margin="0,0,0,4" />
+            <ComboBox x:Name="ProductComboBox"
+                      DisplayMemberPath="Name"
+                      SelectionChanged="OnProductChanged"
+                      Margin="0,0,0,4" />
+            <TextBlock x:Name="CurrentStockTextBlock" Foreground="Gray" Margin="0,0,0,12" />
+
+            <TextBlock Text="{Binding Source={x:Static loc:Strings.Instance}, Path=MovementDialogTypeLabel}" Margin="0,0,0,4" />
+            <ComboBox x:Name="MovementTypeComboBox" Margin="0,0,0,12" />
+
+            <TextBlock Text="{Binding Source={x:Static loc:Strings.Instance}, Path=CommonQuantity}" Margin="0,0,0,4" />
+            <TextBox x:Name="QuantityTextBox" Margin="0,0,0,12" />
+
+            <TextBlock Text="{Binding Source={x:Static loc:Strings.Instance}, Path=CommonDate}" Margin="0,0,0,4" />
+            <DatePicker x:Name="DatePicker" Margin="0,0,0,12" />
+
+            <TextBlock Text="{Binding Source={x:Static loc:Strings.Instance}, Path=CommonPersonResponsibleOptionalLabel}" Margin="0,0,0,4" />
+            <ComboBox x:Name="PersonComboBox" Margin="0,0,0,12">
+                <ComboBox.ItemTemplate>
+                    <DataTemplate>
+                        <TextBlock>
+                            <TextBlock.Text>
+                                <MultiBinding StringFormat="{}{0} {1}">
+                                    <Binding Path="FirstName" />
+                                    <Binding Path="LastName" />
+                                </MultiBinding>
+                            </TextBlock.Text>
+                        </TextBlock>
+                    </DataTemplate>
+                </ComboBox.ItemTemplate>
+            </ComboBox>
+
+            <TextBlock Text="{Binding Source={x:Static loc:Strings.Instance}, Path=CommonReasonOptionalLabel}" Margin="0,0,0,4" />
+            <TextBox x:Name="ReasonTextBox" Margin="0,0,0,12" />
+
+            <TextBlock Text="{Binding Source={x:Static loc:Strings.Instance}, Path=CommonObservationsOptionalLabel}" Margin="0,0,0,4" />
+            <TextBox x:Name="NotesTextBox" AcceptsReturn="True" Height="60" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" />
+
+        </StackPanel>
+
+        <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,16,0,0">
+            <TextBlock x:Name="ErrorTextBlock"
+                       Foreground="Red"
+                       TextWrapping="Wrap"
+                       MaxWidth="260"
+                       VerticalAlignment="Center"
+                       Margin="0,0,12,0" />
+            <Button Content="{Binding Source={x:Static loc:Strings.Instance}, Path=CommonCancel}" Width="90" Margin="0,0,8,0" Click="OnCancelClick" />
+            <Button Content="{Binding Source={x:Static loc:Strings.Instance}, Path=MovementDialogRegisterButton}" Width="100" IsDefault="True" Click="OnRegisterClick" />
+        </StackPanel>
+    </Grid>
+</Window>

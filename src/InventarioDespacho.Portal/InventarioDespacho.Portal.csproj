@@ -1,0 +1,48 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>InventarioDespacho.Portal</RootNamespace>
+    <AssemblyName>InventarioDespacho.Portal</AssemblyName>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!--
+      Application, no Infrastructure: las páginas del portal solo deberían
+      conocer DTOs/interfaces de casos de uso (ISupplyRequestService,
+      IProductService), igual que cualquier otro "cliente" de Application —
+      la vista de escritorio tampoco depende de Infrastructure directamente.
+    -->
+    <ProjectReference Include="..\InventarioDespacho.Application\InventarioDespacho.Application.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!--
+      Este proyecto usa directamente tipos de ASP.NET Core (IAntiforgery,
+      HttpContext, IEndpointRouteBuilder, Results, etc. en Pages/). No alcanza
+      con que InventarioDespacho.WPF tenga esta misma FrameworkReference: la
+      dirección de referencia es WPF -> Portal, así que Portal necesita la
+      suya propia para compilar — nada fluye "hacia atrás" desde quien lo
+      referencia.
+    -->
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <!--
+    ⚠️ Este proyecto era antes una Razor Class Library (Blazor Server, con
+    App.razor/Solicitar.razor/Estado.razor e interactividad vía SignalR). Se
+    reescribió como HTML plano generado desde C# (ver Html/, Pages/) por un
+    bug confirmado de .NET 10 (https://github.com/dotnet/aspnetcore/issues/64545)
+    que, en esta combinación específica (Blazor Server embebido dentro de un
+    proceso WPF), impedía que el navegador cargara blazor.web.js — probamos
+    varios workarounds a nivel de .csproj/SDK sin éxito. Un <form
+    method="post"> común no depende de SignalR/blazor.web.js en absoluto, así
+    que este problema no puede volver a aparecer. Como ya no hay archivos
+    .razor que compilar, el proyecto es una librería de clases común
+    (Microsoft.NET.Sdk) — nada de SDK Web/Razor ni de los workarounds que eso
+    exigía (OutputType=Exe, Program.cs dummy, etc.).
+  -->
+
+</Project>

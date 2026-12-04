@@ -1,0 +1,89 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <RootNamespace>InventarioDespacho.WPF</RootNamespace>
+    <AssemblyName>InventarioDespacho</AssemblyName>
+    <UseWPF>true</UseWPF>
+    <OutputType>WinExe</OutputType>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <Platforms>x64</Platforms>
+    <ApplicationIcon>Assets\app.ico</ApplicationIcon>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\InventarioDespacho.Application\InventarioDespacho.Application.csproj" />
+    <ProjectReference Include="..\InventarioDespacho.Infrastructure\InventarioDespacho.Infrastructure.csproj" />
+    <ProjectReference Include="..\InventarioDespacho.Portal\InventarioDespacho.Portal.csproj" />
+  </ItemGroup>
+
+  <!--
+    Habilita las APIs de ASP.NET Core/Kestrel/Blazor Server dentro de este
+    proyecto WPF (portal web de solicitudes de suministro, embebido en el mismo
+    proceso — ver PortalStartup.cs). No cambia el tipo de proyecto: sigue siendo
+    una app de escritorio WPF, esto solo agrega el framework compartido de
+    ASP.NET Core como referencia adicional.
+  -->
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.Hosting" Version="10.0.0" />
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.0" />
+    <PackageReference Include="LiveChartsCore.SkiaSharpView.WPF" Version="2.0.0-rc5.4" />
+    <PackageReference Include="Serilog" Version="4.2.0" />
+
+    <!--
+      Microsoft.EntityFrameworkCore.Design ya está referenciado en Infrastructure
+      (con PrivateAssets="all", correcto para no propagarse al ejecutable final
+      publicado). Pero la herramienta `dotnet ef` exige que el PROYECTO DE
+      ARRANQUE (este, WPF) también lo referencie directamente para poder
+      generar/aplicar migraciones — PrivateAssets en Infrastructure impide que
+      "fluya" transitivamente hasta acá. Se agrega también aquí solo por eso.
+    -->
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.0">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+
+    <!--
+      Generación de código de barras (Code128) y código QR para etiquetas de
+      AssetUnit (ver BarcodeGenerator.cs) — librería 100% local/offline, sin
+      dependencia de un servicio web, para que la app siga funcionando sin
+      conexión. Se usa BarcodeWriterPixelData del paquete base (ZXing.Net):
+      entrega los píxeles crudos (BGRA32) y nosotros los volcamos a un
+      WriteableBitmap a mano en BarcodeGenerator.ToWriteableBitmap. Se evita a
+      propósito el paquete ZXing.Net.Bindings.Windows.Compatibility: esa
+      librería solo compila su WriteableBitmapRenderer para los TargetFramework
+      exactos net8.0-windows/net9.0-windows (no incluye net10.0-windows), así
+      que con este proyecto en net10.0-windows NuGet resuelve la variante
+      netstandard2.0 del paquete, que ni siquiera trae esa clase — de ahí el
+      error CS0246 si se intenta usar. Revisar si el paquete ya agregó soporte
+      para net10.0-windows antes de reintroducirlo.
+    -->
+    <PackageReference Include="ZXing.Net" Version="0.16.10" />
+
+    <!--
+      Íconos vectoriales para el sidebar/botones (Path-based, sin fuentes
+      externas) — Fase de rediseño visual. Se eligió sobre la fuente de íconos
+      de Windows (Segoe Fluent) porque el usuario prefirió más variedad
+      visual antes que cero dependencias. MIT, sin dependencias propias.
+    -->
+    <PackageReference Include="MahApps.Metro.IconPacks.Material" Version="6.2.1" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Logo GAC (rediseño visual): versión azul para fondos claros,
+         versión blanca para el sidebar oscuro — ver Theming/Theme.*.xaml. -->
+    <Resource Include="Assets\logo-sidebar.png" />
+    <Resource Include="Assets\app.ico" />
+  </ItemGroup>
+
+  <!--
+    La librería de theming (WPF-UI o MaterialDesignThemes) se agrega al iniciar la
+    Fase 8 (Dashboard), cuando se defina el look visual definitivo, para no acoplar
+    la Fase 1 a una decisión estética todavía no validada contigo.
+  -->
+
+</Project>

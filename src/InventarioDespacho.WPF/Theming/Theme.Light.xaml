@@ -1,0 +1,66 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!--
+        Alcance ampliado (rediseño visual, "REDISEÑO DE INTERFAZ" — GAC): ahora
+        estos brushes se usan en TODAS las pantallas, no solo en MainWindow y
+        SettingsView. Se migran incrementalmente, en tandas, por pantalla — ver
+        el historial de cambios; esta línea de comentario ya no describe el
+        alcance actual, queda como referencia histórica de cómo empezó.
+    -->
+    <SolidColorBrush x:Key="Brush.Accent" Color="#041B63" />
+    <SolidColorBrush x:Key="Brush.AccentText" Color="#FFFFFF" />
+
+    <SolidColorBrush x:Key="Brush.Background" Color="#F3F4F6" />
+    <SolidColorBrush x:Key="Brush.CardBackground" Color="#FFFFFF" />
+
+    <SolidColorBrush x:Key="Brush.Text" Color="#1F2937" />
+    <SolidColorBrush x:Key="Brush.TextMuted" Color="#6B7280" />
+    <SolidColorBrush x:Key="Brush.Border" Color="#D1D5DB" />
+
+    <SolidColorBrush x:Key="Brush.Danger" Color="#B91C1C" />
+    <SolidColorBrush x:Key="Brush.Success" Color="#047857" />
+
+    <!--
+        Tokens nuevos del rediseño visual (Fase "REDISEÑO DE INTERFAZ"). Un
+        solo tono de acento (#041B63) sirve tanto de fondo del sidebar como de
+        botón primario — Hover/Selected/Focus son variaciones de opacidad de
+        ESE MISMO color, no colores nuevos, para que la identidad de marca sea
+        consistente en toda la app.
+    -->
+    <SolidColorBrush x:Key="Brush.Hover" Color="#0A2A7A" Opacity="0.08" />
+    <SolidColorBrush x:Key="Brush.HoverOnAccent" Color="#FFFFFF" Opacity="0.10" />
+    <SolidColorBrush x:Key="Brush.Selected" Color="#FFFFFF" Opacity="0.16" />
+    <SolidColorBrush x:Key="Brush.Warning" Color="#B45309" />
+    <SolidColorBrush x:Key="Brush.Disabled" Color="#9CA3AF" />
+    <SolidColorBrush x:Key="Brush.InputBackground" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="Brush.InputBorderFocus" Color="#041B63" />
+    <SolidColorBrush x:Key="Brush.RowHover" Color="#041B63" Opacity="0.04" />
+
+    <!--
+        Design System (rediseño global) — variantes de acento para
+        Hover/Pressed explícitos sobre superficies claras (ej. Button.Primary),
+        y tokens de selección para listas/ítems (ComboBoxItem, DataGridRow,
+        NavButton). Mismo tono de acento que Brush.Accent, solo más
+        oscuro/claro para dar feedback de interacción.
+    -->
+    <SolidColorBrush x:Key="Brush.AccentHover" Color="#0A2A7A" />
+    <SolidColorBrush x:Key="Brush.AccentPressed" Color="#031545" />
+    <SolidColorBrush x:Key="Brush.SelectionBackground" Color="#041B63" Opacity="0.12" />
+    <SolidColorBrush x:Key="Brush.SelectionForeground" Color="#1F2937" />
+
+    <!--
+        Fondo tenue para "chips"/badges de estado (Trend en Previsão, Level en
+        Calendário): mismo tono que Brush.Danger/Success/Warning, a baja
+        opacidad, en vez de un pastel fijo (#FEE2E2 etc.). El texto de esos
+        chips usa el Brush.Danger/Success/Warning SÓLIDO (no Brush.Text) — así
+        fondo y texto quedan siempre del mismo color base, solo que a distinta
+        opacidad, y el conjunto se adapta solo a cada tema en vez de quedar
+        fijo en pastel claro (que en tema oscuro dejaba texto claro sobre
+        fondo claro, ilegible).
+    -->
+    <SolidColorBrush x:Key="Brush.DangerBg" Color="#B91C1C" Opacity="0.15" />
+    <SolidColorBrush x:Key="Brush.SuccessBg" Color="#047857" Opacity="0.15" />
+    <SolidColorBrush x:Key="Brush.WarningBg" Color="#B45309" Opacity="0.15" />
+
+</ResourceDictionary>

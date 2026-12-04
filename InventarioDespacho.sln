@@ -1,0 +1,63 @@
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.12.35527.113
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "src", "src", "{EF9BA80E-8C15-43E9-9FB3-FB2CE42BB980}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tests", "tests", "{BCD5F1B7-584B-40CE-956C-B33E125BA4F0}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "InventarioDespacho.Domain", "src\InventarioDespacho.Domain\InventarioDespacho.Domain.csproj", "{2C89A24F-E8BA-44EE-8C81-9D6C043FE28F}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "InventarioDespacho.Application", "src\InventarioDespacho.Application\InventarioDespacho.Application.csproj", "{6C8D92BB-9FE8-47D7-86D5-6ED91940F8F3}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "InventarioDespacho.Infrastructure", "src\InventarioDespacho.Infrastructure\InventarioDespacho.Infrastructure.csproj", "{374A5AEE-E6BC-473A-AC00-388169B75C4C}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "InventarioDespacho.WPF", "src\InventarioDespacho.WPF\InventarioDespacho.WPF.csproj", "{06FC9948-3436-4A66-8752-9D302DFF8A51}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "InventarioDespacho.Portal", "src\InventarioDespacho.Portal\InventarioDespacho.Portal.csproj", "{8C2D6A52-7C01-48AC-B80A-72D7B8C89CE3}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "InventarioDespacho.Tests", "tests\InventarioDespacho.Tests\InventarioDespacho.Tests.csproj", "{454BCF97-F6E3-4613-AC16-3DAAFBC6D2AC}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|x64 = Debug|x64
+		Release|x64 = Release|x64
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{2C89A24F-E8BA-44EE-8C81-9D6C043FE28F}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{2C89A24F-E8BA-44EE-8C81-9D6C043FE28F}.Debug|x64.Build.0 = Debug|Any CPU
+		{2C89A24F-E8BA-44EE-8C81-9D6C043FE28F}.Release|x64.ActiveCfg = Release|Any CPU
+		{2C89A24F-E8BA-44EE-8C81-9D6C043FE28F}.Release|x64.Build.0 = Release|Any CPU
+		{6C8D92BB-9FE8-47D7-86D5-6ED91940F8F3}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{6C8D92BB-9FE8-47D7-86D5-6ED91940F8F3}.Debug|x64.Build.0 = Debug|Any CPU
+		{6C8D92BB-9FE8-47D7-86D5-6ED91940F8F3}.Release|x64.ActiveCfg = Release|Any CPU
+		{6C8D92BB-9FE8-47D7-86D5-6ED91940F8F3}.Release|x64.Build.0 = Release|Any CPU
+		{374A5AEE-E6BC-473A-AC00-388169B75C4C}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{374A5AEE-E6BC-473A-AC00-388169B75C4C}.Debug|x64.Build.0 = Debug|Any CPU
+		{374A5AEE-E6BC-473A-AC00-388169B75C4C}.Release|x64.ActiveCfg = Release|Any CPU
+		{374A5AEE-E6BC-473A-AC00-388169B75C4C}.Release|x64.Build.0 = Release|Any CPU
+		{06FC9948-3436-4A66-8752-9D302DFF8A51}.Debug|x64.ActiveCfg = Debug|x64
+		{06FC9948-3436-4A66-8752-9D302DFF8A51}.Debug|x64.Build.0 = Debug|x64
+		{06FC9948-3436-4A66-8752-9D302DFF8A51}.Release|x64.ActiveCfg = Release|x64
+		{06FC9948-3436-4A66-8752-9D302DFF8A51}.Release|x64.Build.0 = Release|x64
+		{8C2D6A52-7C01-48AC-B80A-72D7B8C89CE3}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{8C2D6A52-7C01-48AC-B80A-72D7B8C89CE3}.Debug|x64.Build.0 = Debug|Any CPU
+		{8C2D6A52-7C01-48AC-B80A-72D7B8C89CE3}.Release|x64.ActiveCfg = Release|Any CPU
+		{8C2D6A52-7C01-48AC-B80A-72D7B8C89CE3}.Release|x64.Build.0 = Release|Any CPU
+		{454BCF97-F6E3-4613-AC16-3DAAFBC6D2AC}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{454BCF97-F6E3-4613-AC16-3DAAFBC6D2AC}.Debug|x64.Build.0 = Debug|Any CPU
+		{454BCF97-F6E3-4613-AC16-3DAAFBC6D2AC}.Release|x64.ActiveCfg = Release|Any CPU
+		{454BCF97-F6E3-4613-AC16-3DAAFBC6D2AC}.Release|x64.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{2C89A24F-E8BA-44EE-8C81-9D6C043FE28F} = {EF9BA80E-8C15-43E9-9FB3-FB2CE42BB980}
+		{6C8D92BB-9FE8-47D7-86D5-6ED91940F8F3} = {EF9BA80E-8C15-43E9-9FB3-FB2CE42BB980}
+		{374A5AEE-E6BC-473A-AC00-388169B75C4C} = {EF9BA80E-8C15-43E9-9FB3-FB2CE42BB980}
+		{06FC9948-3436-4A66-8752-9D302DFF8A51} = {EF9BA80E-8C15-43E9-9FB3-FB2CE42BB980}
+		{8C2D6A52-7C01-48AC-B80A-72D7B8C89CE3} = {EF9BA80E-8C15-43E9-9FB3-FB2CE42BB980}
+		{454BCF97-F6E3-4613-AC16-3DAAFBC6D2AC} = {BCD5F1B7-584B-40CE-956C-B33E125BA4F0}
+	EndGlobalSection
+EndGlobal

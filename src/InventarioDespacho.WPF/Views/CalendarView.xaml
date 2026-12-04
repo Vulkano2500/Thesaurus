@@ -1,0 +1,218 @@
+<UserControl x:Class="InventarioDespacho.WPF.Views.CalendarView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:loc="clr-namespace:InventarioDespacho.WPF.Localization"
+             mc:Ignorable="d"
+             d:DesignHeight="800" d:DesignWidth="1100">
+    <UserControl.Resources>
+        <Style x:Key="DayCellStyle" TargetType="Border">
+            <Setter Property="BorderBrush" Value="{DynamicResource Brush.Border}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Padding" Value="6" />
+            <Setter Property="Background" Value="{DynamicResource Brush.InputBackground}" />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding IsCurrentMonth}" Value="False">
+                    <Setter Property="Background" Value="{DynamicResource Brush.CardBackground}" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                    <Setter Property="BorderBrush" Value="{DynamicResource Brush.Accent}" />
+                    <Setter Property="BorderThickness" Value="2" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="DayNumberStyle" TargetType="TextBlock">
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding IsCurrentMonth}" Value="False">
+                    <Setter Property="Foreground" Value="{DynamicResource Brush.TextMuted}" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <!-- Color de fondo del "chip" de cantidad de movimientos, según nivel
+             (sección 17/19). "Alto"/"Normal"/"Bajo" son valores fijos del enum
+             ConsumptionLevel, no traducidos por ahora — ver la nota de alcance
+             en Strings.cs. -->
+        <Style x:Key="LevelChipStyle" TargetType="Border">
+            <Setter Property="CornerRadius" Value="3" />
+            <Setter Property="Padding" Value="4,1" />
+            <Setter Property="HorizontalAlignment" Value="Left" />
+            <Setter Property="Margin" Value="0,4,0,0" />
+            <Setter Property="Visibility" Value="Collapsed" />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding Day.Level}" Value="Alto">
+                    <Setter Property="Background" Value="{DynamicResource Brush.DangerBg}" />
+                    <Setter Property="Visibility" Value="Visible" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding Day.Level}" Value="Normal">
+                    <Setter Property="Background" Value="{DynamicResource Brush.SuccessBg}" />
+                    <Setter Property="Visibility" Value="Visible" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding Day.Level}" Value="Bajo">
+                    <Setter Property="Background" Value="{DynamicResource Brush.WarningBg}" />
+                    <Setter Property="Visibility" Value="Visible" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+    </UserControl.Resources>
+
+    <Grid Margin="24">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="2*" />
+            <ColumnDefinition Width="16" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <TextBlock Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="3" Text="{Binding Source={x:Static loc:Strings.Instance}, Path=CalendarTitle}" FontSize="22" FontWeight="Bold" Margin="0,0,0,16" />
+
+        <Grid Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="3" Margin="0,0,0,12">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+
+            <Button Grid.Column="0" Content="◀" Width="36" Command="{Binding PreviousMonthCommand}" />
+            <TextBlock Grid.Column="1" Text="{Binding MonthLabel}" FontSize="18" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center" />
+            <Button Grid.Column="2" Content="▶" Width="36" Command="{Binding NextMonthCommand}" />
+        </Grid>
+
+        <!-- Solo ocupa la columna del calendario (Column 0), para alinearse
+             exactamente con las 7 columnas de la cuadrícula de días de abajo. -->
+        <UniformGrid Grid.Row="2" Grid.Column="0" Rows="1" Columns="7" Margin="0,0,0,4">
+            <TextBlock Text="{Binding Source={x:Static loc:Strings.Instance}, Path=CalendarWeekdayMon}" FontWeight="SemiBold" HorizontalAlignment="Center" />
+            <TextBlock Text="{Binding Source={x:Static loc:Strings.Instance}, Path=CalendarWeekdayTue}" FontWeight="SemiBold" HorizontalAlignment="Center" />
+            <TextBlock Text="{Binding Source={x:Static loc:Strings.Instance}, Path=CalendarWeekdayWed}" FontWeight="SemiBold" HorizontalAlignment="Center" />
+            <TextBlock Text="{Binding Source={x:Static loc:Strings.Instance}, Path=CalendarWeekdayThu}" FontWeight="SemiBold" HorizontalAlignment="Center" />
+            <TextBlock Text="{Binding Source={x:Static loc:Strings.Instance}, Path=CalendarWeekdayFri}" FontWeight="SemiBold" HorizontalAlignment="Center" />
+            <TextBlock Text="{Binding Source={x:Static loc:Strings.Instance}, Path=CalendarWeekdaySat}" FontWeight="SemiBold" HorizontalAlignment="Center" />
+            <TextBlock Text="{Binding Source={x:Static loc:Strings.Instance}, Path=CalendarWeekdaySun}" FontWeight="SemiBold" HorizontalAlignment="Center" />
+        </UniformGrid>
+
+        <ItemsControl Grid.Row="3" Grid.Column="0" ItemsSource="{Binding Days}">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <UniformGrid Columns="7" Rows="6" />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Border Style="{StaticResource DayCellStyle}" MinHeight="80">
+                            <Border.InputBindings>
+                                <MouseBinding MouseAction="LeftClick"
+                                              Command="{Binding DataContext.SelectDayCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                              CommandParameter="{Binding}" />
+                            </Border.InputBindings>
+                            <StackPanel>
+                                <TextBlock Text="{Binding Date.Day}" Style="{StaticResource DayNumberStyle}" />
+
+                                <Border Style="{StaticResource LevelChipStyle}">
+                                    <TextBlock FontSize="10">
+                                        <Run Text="{Binding Day.MovementCount, Mode=OneWay}" />
+                                        <Run Text="{Binding Source={x:Static loc:Strings.Instance}, Path=CalendarMovementsSuffix, Mode=OneWay}" />
+                                    </TextBlock>
+                                </Border>
+
+                                <TextBlock FontSize="9"
+                                           Foreground="{DynamicResource Brush.Danger}"
+                                           TextWrapping="Wrap"
+                                           Margin="0,2,0,0"
+                                           Visibility="{Binding Day.ProductsEstimatedToDeplete, Converter={StaticResource NullToVisibilityConverter}}">
+                                    <Run Text="{Binding Source={x:Static loc:Strings.Instance}, Path=CalendarDepletionWarning, Mode=OneWay}" />
+                                </TextBlock>
+
+                                <TextBlock FontSize="9"
+                                           Foreground="{DynamicResource Brush.Warning}"
+                                           TextWrapping="Wrap"
+                                           Margin="0,2,0,0"
+                                           Visibility="{Binding Day.ProductsExpiring, Converter={StaticResource NullToVisibilityConverter}}">
+                                    <Run Text="{Binding Source={x:Static loc:Strings.Instance}, Path=CalendarExpiringToday, Mode=OneWay}" />
+                                </TextBlock>
+                            </StackPanel>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+        </ItemsControl>
+
+        <ScrollViewer Grid.Row="3" Grid.Column="2" VerticalScrollBarVisibility="Auto">
+                <StackPanel Visibility="{Binding SelectedDay, Converter={StaticResource NullToVisibilityConverter}}">
+                    <TextBlock FontSize="16" FontWeight="Bold" Margin="0,0,0,4">
+                        <Run Text="{Binding SelectedDay.Date, StringFormat=dd/MM/yyyy, Mode=OneWay}" />
+                    </TextBlock>
+                    <TextBlock Foreground="{DynamicResource Brush.TextMuted}" Margin="0,0,0,16">
+                        <Run Text="{Binding SelectedDay.Day.MovementCount, Mode=OneWay}" />
+                        <Run Text="{Binding Source={x:Static loc:Strings.Instance}, Path=CalendarMovementsCountSuffix, Mode=OneWay}" />
+                    </TextBlock>
+
+                    <StackPanel Visibility="{Binding SelectedDay.Day.ProductsEstimatedToDeplete, Converter={StaticResource NullToVisibilityConverter}}"
+                                Margin="0,0,0,16">
+                        <TextBlock Text="{Binding Source={x:Static loc:Strings.Instance}, Path=CalendarEstimatedDepletionTitle}" FontWeight="SemiBold" Foreground="{DynamicResource Brush.Danger}" Margin="0,0,0,4" />
+                        <ItemsControl ItemsSource="{Binding SelectedDay.Day.ProductsEstimatedToDeplete}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding}" Foreground="{DynamicResource Brush.Danger}" />
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+
+                    <StackPanel Visibility="{Binding SelectedDay.Day.ProductsExpiring, Converter={StaticResource NullToVisibilityConverter}}"
+                                Margin="0,0,0,16">
+                        <TextBlock Text="{Binding Source={x:Static loc:Strings.Instance}, Path=CalendarExpiringTitle}" FontWeight="SemiBold" Foreground="{DynamicResource Brush.Warning}" Margin="0,0,0,4" />
+                        <ItemsControl ItemsSource="{Binding SelectedDay.Day.ProductsExpiring}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding}" Foreground="{DynamicResource Brush.Warning}" />
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+
+                    <TextBlock Text="{Binding Source={x:Static loc:Strings.Instance}, Path=CalendarByCategoryTitle}" FontWeight="SemiBold" Margin="0,0,0,4" />
+                    <ItemsControl ItemsSource="{Binding SelectedDay.Day.ByCategory}" Margin="0,0,0,16">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Grid Margin="0,0,0,2">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="0" Text="{Binding CategoryName}" />
+                                    <TextBlock Grid.Column="1" Text="{Binding MovementCount}" />
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <TextBlock Text="{Binding Source={x:Static loc:Strings.Instance}, Path=CalendarByProductTitle}" FontWeight="SemiBold" Margin="0,0,0,4" />
+                    <ItemsControl ItemsSource="{Binding SelectedDay.Day.ByProduct}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Grid Margin="0,0,0,2">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="0" Text="{Binding ProductName}" />
+                                    <TextBlock Grid.Column="1">
+                                        <Run Text="{Binding TotalQuantity, Mode=OneWay}" />
+                                        <Run Text=" " />
+                                        <Run Text="{Binding UnitAbbreviation, Mode=OneWay}" />
+                                    </TextBlock>
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</UserControl>

@@ -1,0 +1,30 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!--
+        Rediseño visual (GAC) — tarjeta reutilizable (Dashboard, Configuración,
+        paneles de detalle). A propósito NO es un estilo implícito: Border se
+        usa en la app para muchas cosas que no son "tarjetas de información"
+        (el propio sidebar es un Border, por ejemplo) — convertirlo en
+        implícito le pondría este look a TODOS los Border de la app,
+        incluido el sidebar, rompiendo el diseño en vez de mejorarlo.
+
+        Se aplica a propósito, pantalla por pantalla, con
+        Style="{StaticResource Card}".
+    -->
+    <Style x:Key="Card" TargetType="Border">
+        <Setter Property="Background" Value="{DynamicResource Brush.CardBackground}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Brush.Border}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="10" />
+        <Setter Property="Padding" Value="20" />
+        <Setter Property="Effect">
+            <Setter.Value>
+                <!-- Sombra muy sutil, un solo BlurRadius chico — barato para la
+                     GPU, no un efecto pesado. -->
+                <DropShadowEffect Color="#000000" Opacity="0.06" BlurRadius="10" ShadowDepth="2" Direction="270" />
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+</ResourceDictionary>

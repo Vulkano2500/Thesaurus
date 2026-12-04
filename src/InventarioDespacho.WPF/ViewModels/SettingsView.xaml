@@ -1,0 +1,99 @@
+<UserControl x:Class="InventarioDespacho.WPF.Views.SettingsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="clr-namespace:InventarioDespacho.WPF.Localization">
+    <Grid Background="{DynamicResource Brush.Background}">
+        <StackPanel Margin="32" MaxWidth="640" HorizontalAlignment="Left">
+
+            <TextBlock Text="{Binding Source={x:Static loc:Strings.Instance}, Path=SettingsTitle}"
+                       FontSize="22"
+                       FontWeight="Bold"
+                       Foreground="{DynamicResource Brush.Text}"
+                       Margin="0,0,0,24" />
+
+            <!--
+                Rediseño (Fase 3): dos Cards independientes en vez de un único
+                panel — Idioma y Aparência. WrapPanel para que se acomoden en
+                fila si hay ancho (ventana grande) o se apilen si no
+                (ventana angosta) sin tener que fijar columnas de Grid a mano.
+            -->
+            <WrapPanel Orientation="Horizontal">
+
+                <Border Style="{StaticResource Card}" Width="280" Margin="0,0,16,16" VerticalAlignment="Top">
+                    <StackPanel>
+                        <TextBlock Text="{Binding Source={x:Static loc:Strings.Instance}, Path=SettingsLanguageLabel}"
+                                   Foreground="{DynamicResource Brush.Text}"
+                                   FontWeight="SemiBold"
+                                   FontSize="15"
+                                   Margin="0,0,0,4" />
+                        <TextBlock Text="{Binding Source={x:Static loc:Strings.Instance}, Path=SettingsLanguageDescription}"
+                                   Foreground="{DynamicResource Brush.TextMuted}"
+                                   FontSize="12"
+                                   TextWrapping="Wrap"
+                                   Margin="0,0,0,14" />
+                        <ComboBox ItemsSource="{Binding LanguageOptions}"
+                                  SelectedIndex="{Binding SelectedLanguageIndex}"
+                                  HorizontalAlignment="Stretch" />
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource Card}" Width="280" Margin="0,0,0,16" VerticalAlignment="Top">
+                    <StackPanel>
+                        <TextBlock Text="{Binding Source={x:Static loc:Strings.Instance}, Path=SettingsAppearanceLabel}"
+                                   Foreground="{DynamicResource Brush.Text}"
+                                   FontWeight="SemiBold"
+                                   FontSize="15"
+                                   Margin="0,0,0,14" />
+                        <TextBlock Text="{Binding Source={x:Static loc:Strings.Instance}, Path=SettingsThemeLabel}"
+                                   Foreground="{DynamicResource Brush.TextMuted}"
+                                   FontSize="12"
+                                   Margin="0,0,0,8" />
+                        <RadioButton GroupName="Theme"
+                                     Content="{Binding Source={x:Static loc:Strings.Instance}, Path=SettingsThemeLightOption}"
+                                     IsChecked="{Binding IsDarkTheme, Converter={StaticResource InverseBooleanConverter}}"
+                                     Margin="0,0,0,10" />
+                        <RadioButton GroupName="Theme"
+                                     Content="{Binding Source={x:Static loc:Strings.Instance}, Path=SettingsThemeDarkOption}"
+                                     IsChecked="{Binding IsDarkTheme}" />
+                    </StackPanel>
+                </Border>
+
+            </WrapPanel>
+
+            <!--
+                Botón único global, FUERA de las Cards (2.3.2 del documento).
+                Se habilita/deshabilita solo: Button.IsEnabled sigue el
+                ICommand.CanExecute de SaveCommand (CanSave() -> HasPendingChanges
+                en el ViewModel), y el estilo Button ya atenúa la opacidad
+                cuando IsEnabled=False (ver Buttons.xaml) — no hace falta
+                lógica de UI adicional acá.
+            -->
+            <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                <Button Content="{Binding Source={x:Static loc:Strings.Instance}, Path=SettingsSaveButton}"
+                        Command="{Binding SaveCommand}"
+                        Style="{StaticResource Button.Primary}"
+                        Padding="24,10"
+                        Width="180"
+                        HorizontalAlignment="Left" />
+
+                <TextBlock VerticalAlignment="Center"
+                           Margin="12,0,0,0"
+                           FontSize="12"
+                           Foreground="{DynamicResource Brush.TextMuted}">
+                    <TextBlock.Style>
+                        <Style TargetType="TextBlock">
+                            <Setter Property="Text" Value="{Binding Source={x:Static loc:Strings.Instance}, Path=SettingsNoPendingChanges}" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding HasPendingChanges}" Value="True">
+                                    <Setter Property="Text" Value="{Binding Source={x:Static loc:Strings.Instance}, Path=SettingsPendingChanges}" />
+                                    <Setter Property="Foreground" Value="{DynamicResource Brush.Accent}" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
+                </TextBlock>
+            </StackPanel>
+
+        </StackPanel>
+    </Grid>
+</UserControl>

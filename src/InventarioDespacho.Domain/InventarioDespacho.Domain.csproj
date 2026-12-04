@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>InventarioDespacho.Domain</RootNamespace>
+    <AssemblyName>InventarioDespacho.Domain</AssemblyName>
+  </PropertyGroup>
+
+  <!--
+    Domain no debe depender de ningún otro proyecto ni de EF Core, WPF o cualquier
+    paquete de infraestructura. Solo entidades, enums, value objects e interfaces.
+    Las entidades, enums e interfaces de repositorio se agregan en la Fase 2.
+  -->
+
+</Project>

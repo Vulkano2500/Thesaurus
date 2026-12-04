@@ -1,0 +1,77 @@
+<UserControl x:Class="InventarioDespacho.WPF.Views.RemotePanelView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:loc="clr-namespace:InventarioDespacho.WPF.Localization"
+             mc:Ignorable="d"
+             d:DesignHeight="500" d:DesignWidth="900">
+    <Grid Margin="24" Background="{DynamicResource Brush.Background}">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <TextBlock Grid.Row="0"
+                   Text="{Binding Source={x:Static loc:Strings.Instance}, Path=NavRemotePanel}"
+                   FontSize="22"
+                   FontWeight="Bold"
+                   Foreground="{DynamicResource Brush.Text}"
+                   Margin="0,0,0,16" />
+
+        <TextBlock Grid.Row="1"
+                   Text="{Binding Source={x:Static loc:Strings.Instance}, Path=RemotePanelDescription}"
+                   TextWrapping="Wrap"
+                   Foreground="{DynamicResource Brush.TextMuted}"
+                   Margin="0,0,0,16"
+                   MaxWidth="640"
+                   HorizontalAlignment="Left" />
+
+        <Border Grid.Row="2" Style="{StaticResource Card}" MaxWidth="640" HorizontalAlignment="Left" Margin="0,0,0,16">
+            <StackPanel>
+                <TextBlock Text="{Binding Source={x:Static loc:Strings.Instance}, Path=RemotePanelShareLabel}"
+                           FontWeight="Bold"
+                           Foreground="{DynamicResource Brush.Text}"
+                           Margin="0,0,0,8" />
+                <ItemsControl ItemsSource="{Binding PortalUrls}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
+                                <TextBlock Text="{Binding}"
+                                           VerticalAlignment="Center"
+                                           FontFamily="Consolas"
+                                           Foreground="{DynamicResource Brush.Text}"
+                                           Margin="0,0,12,0" />
+                                <Button Content="{Binding Source={x:Static loc:Strings.Instance}, Path=SupplyRequestsCopyButton}"
+                                        Padding="8,2"
+                                        Command="{Binding DataContext.CopyPortalUrlCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                        CommandParameter="{Binding}" />
+                            </StackPanel>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <TextBlock Text="{Binding Source={x:Static loc:Strings.Instance}, Path=SupplyRequestsNetworkHint}"
+                           Margin="0,8,0,0"
+                           TextWrapping="Wrap"
+                           Foreground="{DynamicResource Brush.TextMuted}"
+                           FontSize="12" />
+                <TextBlock Text="{Binding StatusMessage}"
+                           Margin="0,8,0,0"
+                           Foreground="{DynamicResource Brush.Success}"
+                           FontSize="12"
+                           Visibility="{Binding StatusMessage, Converter={StaticResource NullToVisibilityConverter}}" />
+            </StackPanel>
+        </Border>
+
+        <TextBlock Grid.Row="3"
+                   Text="{Binding Source={x:Static loc:Strings.Instance}, Path=RemotePanelHowToLabel}"
+                   TextWrapping="Wrap"
+                   Foreground="{DynamicResource Brush.TextMuted}"
+                   FontSize="12"
+                   MaxWidth="640"
+                   HorizontalAlignment="Left"
+                   VerticalAlignment="Top" />
+    </Grid>
+</UserControl>

@@ -1,0 +1,239 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!--
+        Design System (rediseño global) — scrollbar moderna, delgada, sin
+        flechas, thumb redondeado. UN SOLO conjunto de piezas
+        (Thumb + RepeatButton + ControlTemplate de ScrollBar) reutilizado en
+        TODA la app — sidebar, DataGrid, listas, diálogos, cualquier
+        ScrollViewer — tal como pide el documento de rediseño (2.1): "un
+        único estilo global reutilizable para todas las ScrollBars".
+
+        Dos variantes de color de thumb nada más, mismo shape/tamaño/
+        comportamiento en ambas:
+          - ScrollBarThumb.Neutral (gris, Brush.TextMuted): para todo lo que
+            está sobre fondo normal (Card/Background) — DataGrid, listas,
+            diálogos. Es la que se usa IMPLÍCITAMENTE (sin x:Key) en
+            ScrollBar más abajo, así que aplica automáticamente a cualquier
+            ScrollBar del proyecto sin tener que tocarlo pantalla por
+            pantalla.
+          - ScrollBarThumb.OnAccent (blanco, Brush.AccentText): para usar
+            sobre el fondo de acento (navy) del sidebar, donde un thumb gris
+            casi no se vería. Se aplica EXPLÍCITAMENTE solo ahí.
+
+        Ambas soportan orientación vertical Y horizontal (Track handles la
+        orientación solo; acá solo hace falta que el ScrollBar mida Width en
+        vertical y Height en horizontal — ver Style.Triggers).
+    -->
+
+    <Style x:Key="ScrollBarThumb.Neutral" TargetType="Thumb">
+        <Setter Property="Background" Value="{DynamicResource Brush.TextMuted}" />
+        <Setter Property="Opacity" Value="0.35" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Thumb">
+                    <Border Background="{TemplateBinding Background}" CornerRadius="4" />
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="ScrollBarThumb.OnAccent" TargetType="Thumb" BasedOn="{StaticResource ScrollBarThumb.Neutral}">
+        <Setter Property="Background" Value="{DynamicResource Brush.AccentText}" />
+    </Style>
+
+    <Style x:Key="ScrollBarPageButton.Modern" TargetType="RepeatButton">
+        <Setter Property="IsTabStop" Value="False" />
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="RepeatButton">
+                    <Border Background="Transparent" />
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!--
+        Plantilla base del ScrollBar: track invisible, thumb delgado
+        redondeado, sin flechas de línea (LineUp/LineDown) — solo
+        PageUp/PageDown (click en el track) + arrastre del thumb + rueda del
+        mouse (la maneja el ScrollViewer directamente, no depende de esto).
+        El thumb sube de opacidad al pasar el mouse y vuelve a bajar, con
+        una pequeña demora, cuando se va — "aumentar ligeramente su
+        visibilidad" pedido en el documento.
+    -->
+    <ControlTemplate x:Key="ScrollBar.Template.Neutral" TargetType="ScrollBar">
+        <Grid Background="{TemplateBinding Background}">
+            <Track x:Name="PART_Track" IsDirectionReversed="True">
+                <Track.DecreaseRepeatButton>
+                    <RepeatButton Style="{StaticResource ScrollBarPageButton.Modern}" Command="{x:Static ScrollBar.PageUpCommand}" />
+                </Track.DecreaseRepeatButton>
+                <Track.IncreaseRepeatButton>
+                    <RepeatButton Style="{StaticResource ScrollBarPageButton.Modern}" Command="{x:Static ScrollBar.PageDownCommand}" />
+                </Track.IncreaseRepeatButton>
+                <Track.Thumb>
+                    <Thumb x:Name="Thumb" Style="{StaticResource ScrollBarThumb.Neutral}" Margin="1" MinWidth="24" MinHeight="24" />
+                </Track.Thumb>
+            </Track>
+        </Grid>
+        <ControlTemplate.Triggers>
+            <Trigger Property="Orientation" Value="Horizontal">
+                <Setter TargetName="PART_Track" Property="IsDirectionReversed" Value="False" />
+            </Trigger>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Trigger.EnterActions>
+                    <BeginStoryboard>
+                        <Storyboard>
+                            <DoubleAnimation Storyboard.TargetName="Thumb" Storyboard.TargetProperty="Opacity" To="0.85" Duration="0:0:0.12" />
+                        </Storyboard>
+                    </BeginStoryboard>
+                </Trigger.EnterActions>
+                <Trigger.ExitActions>
+                    <BeginStoryboard>
+                        <Storyboard>
+                            <DoubleAnimation Storyboard.TargetName="Thumb" Storyboard.TargetProperty="Opacity" To="0.35" BeginTime="0:0:0.3" Duration="0:0:0.3" />
+                        </Storyboard>
+                    </BeginStoryboard>
+                </Trigger.ExitActions>
+            </Trigger>
+        </ControlTemplate.Triggers>
+    </ControlTemplate>
+
+    <!-- Misma plantilla, pero targeteando el thumb blanco (uso explícito
+         sobre el fondo de acento del sidebar). -->
+    <ControlTemplate x:Key="ScrollBar.Template.OnAccent" TargetType="ScrollBar">
+        <Grid Background="{TemplateBinding Background}">
+            <Track x:Name="PART_Track" IsDirectionReversed="True">
+                <Track.DecreaseRepeatButton>
+                    <RepeatButton Style="{StaticResource ScrollBarPageButton.Modern}" Command="{x:Static ScrollBar.PageUpCommand}" />
+                </Track.DecreaseRepeatButton>
+                <Track.IncreaseRepeatButton>
+                    <RepeatButton Style="{StaticResource ScrollBarPageButton.Modern}" Command="{x:Static ScrollBar.PageDownCommand}" />
+                </Track.IncreaseRepeatButton>
+                <Track.Thumb>
+                    <Thumb x:Name="Thumb" Style="{StaticResource ScrollBarThumb.OnAccent}" Margin="1" MinWidth="24" MinHeight="24" />
+                </Track.Thumb>
+            </Track>
+        </Grid>
+        <ControlTemplate.Triggers>
+            <Trigger Property="Orientation" Value="Horizontal">
+                <Setter TargetName="PART_Track" Property="IsDirectionReversed" Value="False" />
+            </Trigger>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Trigger.EnterActions>
+                    <BeginStoryboard>
+                        <Storyboard>
+                            <DoubleAnimation Storyboard.TargetName="Thumb" Storyboard.TargetProperty="Opacity" To="0.85" Duration="0:0:0.12" />
+                        </Storyboard>
+                    </BeginStoryboard>
+                </Trigger.EnterActions>
+                <Trigger.ExitActions>
+                    <BeginStoryboard>
+                        <Storyboard>
+                            <DoubleAnimation Storyboard.TargetName="Thumb" Storyboard.TargetProperty="Opacity" To="0.35" BeginTime="0:0:0.3" Duration="0:0:0.3" />
+                        </Storyboard>
+                    </BeginStoryboard>
+                </Trigger.ExitActions>
+            </Trigger>
+        </ControlTemplate.Triggers>
+    </ControlTemplate>
+
+    <!--
+        IMPLÍCITO (sin x:Key): esto es lo que hace que TODAS las ScrollBar
+        del proyecto —incluida la interna del DataGrid, la de cualquier
+        ScrollViewer, diálogos, listas— usen este estilo automáticamente,
+        sin tener que aplicarlo pantalla por pantalla. Es un punto de
+        personalización estándar de WPF (retemplar ScrollBar no toca el
+        ControlTemplate del DataGrid en sí ni sus nombres de parte
+        PART_ColumnHeadersPresenter/PART_ScrollViewer, así que no arriesga
+        el scroll sincronizado header↔contenido).
+    -->
+    <Style TargetType="ScrollBar">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Width" Value="10" />
+        <Setter Property="MinWidth" Value="10" />
+        <Setter Property="Template" Value="{StaticResource ScrollBar.Template.Neutral}" />
+        <Style.Triggers>
+            <Trigger Property="Orientation" Value="Horizontal">
+                <Setter Property="Width" Value="Auto" />
+                <Setter Property="MinWidth" Value="0" />
+                <Setter Property="Height" Value="10" />
+                <Setter Property="MinHeight" Value="10" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
+    <!-- Variante explícita (thumb blanco) para usar sobre el sidebar. Mismo
+         tamaño/comportamiento que la implícita de arriba. -->
+    <Style x:Key="ScrollBar.OnAccent" TargetType="ScrollBar">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Width" Value="10" />
+        <Setter Property="MinWidth" Value="10" />
+        <Setter Property="Template" Value="{StaticResource ScrollBar.Template.OnAccent}" />
+        <Style.Triggers>
+            <Trigger Property="Orientation" Value="Horizontal">
+                <Setter Property="Width" Value="Auto" />
+                <Setter Property="MinWidth" Value="0" />
+                <Setter Property="Height" Value="10" />
+                <Setter Property="MinHeight" Value="10" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
+    <!--
+        ScrollViewer "overlay" — usado explícitamente solo en el Sidebar
+        (MainWindow): el ScrollBar vertical se dibuja ENCIMA del contenido
+        (no ocupa columna propia), así aparecer/desaparecer nunca mueve ni
+        redimensiona el menú. Opacity en 0 por defecto; sube con el mouse
+        encima (cubre rueda del mouse y arrastre del thumb) y baja de nuevo,
+        con una pequeña demora, cuando el mouse se va.
+    -->
+    <Style x:Key="ScrollViewer.Modern" TargetType="ScrollViewer">
+        <Setter Property="PanningMode" Value="VerticalOnly" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ScrollViewer">
+                    <Grid x:Name="Root">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <ScrollContentPresenter x:Name="PART_ScrollContentPresenter"
+                                                 Grid.Column="0"
+                                                 Margin="{TemplateBinding Padding}"
+                                                 CanContentScroll="{TemplateBinding CanContentScroll}" />
+                        <ScrollBar x:Name="PART_VerticalScrollBar"
+                                   Grid.Column="0"
+                                   Style="{StaticResource ScrollBar.OnAccent}"
+                                   HorizontalAlignment="Right"
+                                   Margin="0,2,2,2"
+                                   Value="{TemplateBinding VerticalOffset}"
+                                   Maximum="{TemplateBinding ScrollableHeight}"
+                                   ViewportSize="{TemplateBinding ViewportHeight}"
+                                   Visibility="{TemplateBinding ComputedVerticalScrollBarVisibility}"
+                                   Opacity="0" />
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Trigger.EnterActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="PART_VerticalScrollBar" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.15" />
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.EnterActions>
+                            <Trigger.ExitActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="PART_VerticalScrollBar" Storyboard.TargetProperty="Opacity" To="0" BeginTime="0:0:0.5" Duration="0:0:0.4" />
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.ExitActions>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+</ResourceDictionary>

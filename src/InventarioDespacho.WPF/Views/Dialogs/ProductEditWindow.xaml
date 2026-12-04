@@ -1,0 +1,166 @@
+<Window x:Class="InventarioDespacho.WPF.Views.Dialogs.ProductEditWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:loc="clr-namespace:InventarioDespacho.WPF.Localization"
+        Title="Producto"
+        Height="620"
+        Width="480"
+        WindowStartupLocation="CenterOwner"
+        ResizeMode="NoResize">
+    <Grid Margin="20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <ScrollViewer Grid.Row="0" VerticalScrollBarVisibility="Auto">
+            <StackPanel>
+
+                <TextBlock Text="{Binding Source={x:Static loc:Strings.Instance}, Path=ProductDialogSkuLabel}" Margin="0,0,0,4" />
+                <TextBox x:Name="SkuTextBox" Margin="0,0,0,2" />
+                <TextBlock Text="{Binding Source={x:Static loc:Strings.Instance}, Path=ProductDialogSkuHint}"
+                           FontSize="10" Foreground="Gray" TextWrapping="Wrap" Margin="0,0,0,12" />
+
+                <TextBlock Text="{Binding Source={x:Static loc:Strings.Instance}, Path=CommonName}" Margin="0,0,0,4" />
+                <TextBox x:Name="NameTextBox" Margin="0,0,0,12" />
+
+                <TextBlock Text="{Binding Source={x:Static loc:Strings.Instance}, Path=CommonDescriptionOptionalLabel}" Margin="0,0,0,4" />
+                <TextBox x:Name="DescriptionTextBox" Margin="0,0,0,12" />
+
+                <Grid Margin="0,0,0,12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="12" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+
+                    <StackPanel Grid.Column="0">
+                        <TextBlock Text="{Binding Source={x:Static loc:Strings.Instance}, Path=ProductDialogCategoryLabel}" Margin="0,0,0,4" />
+                        <ComboBox x:Name="CategoryComboBox" DisplayMemberPath="Name" />
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="2">
+                        <TextBlock Text="{Binding Source={x:Static loc:Strings.Instance}, Path=ProductDialogUnitLabel}" Margin="0,0,0,4" />
+                        <ComboBox x:Name="UnitComboBox">
+                            <ComboBox.ItemTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding Name, Converter={StaticResource UnitNameConverter}}" />
+                                </DataTemplate>
+                            </ComboBox.ItemTemplate>
+                        </ComboBox>
+                    </StackPanel>
+                </Grid>
+
+                <!-- Presentación comercial (ej. "café — paquete de 250 g"): puramente
+                     informativa, no afecta cómo se cuenta el stock — ver el comentario
+                     en Domain.Entities.Product.PresentationSize. -->
+                <Grid Margin="0,0,0,12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="12" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+
+                    <StackPanel Grid.Column="0">
+                        <TextBlock Text="{Binding Source={x:Static loc:Strings.Instance}, Path=ProductDialogPresentationSizeLabel}" Margin="0,0,0,4" />
+                        <TextBox x:Name="PresentationSizeTextBox" />
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="2">
+                        <TextBlock Text="{Binding Source={x:Static loc:Strings.Instance}, Path=ProductDialogPresentationUnitLabel}" Margin="0,0,0,4" />
+                        <ComboBox x:Name="PresentationUnitComboBox">
+                            <ComboBox.ItemTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding Name, Converter={StaticResource UnitNameConverter}}" />
+                                </DataTemplate>
+                            </ComboBox.ItemTemplate>
+                        </ComboBox>
+                    </StackPanel>
+                </Grid>
+                <TextBlock Text="{Binding Source={x:Static loc:Strings.Instance}, Path=ProductDialogPresentationHint}"
+                           FontSize="10" Foreground="Gray" TextWrapping="Wrap" Margin="0,-8,0,12" />
+
+                <TextBlock Text="{Binding Source={x:Static loc:Strings.Instance}, Path=ProductDialogTypeLabel}" Margin="0,0,0,4" />
+                <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
+                    <RadioButton x:Name="ConsumibleRadioButton" Content="{Binding Source={x:Static loc:Strings.Instance}, Path=ProductDialogConsumibleOption}" GroupName="ProductType" IsChecked="True" Margin="0,0,16,0" Checked="OnProductTypeChanged" />
+                    <RadioButton x:Name="ReutilizableRadioButton" Content="{Binding Source={x:Static loc:Strings.Instance}, Path=ProductDialogReutilizableOption}" GroupName="ProductType" Checked="OnProductTypeChanged" />
+                </StackPanel>
+                <CheckBox x:Name="TrackIndividualUnitsCheckBox"
+                          Content="{Binding Source={x:Static loc:Strings.Instance}, Path=ProductDialogTrackUnitsCheckbox}"
+                          IsEnabled="False"
+                          Checked="OnTrackUnitsChanged"
+                          Unchecked="OnTrackUnitsChanged"
+                          Margin="0,4,0,12" />
+
+                <!-- Solo tiene sentido al CREAR (no al editar): una vez que el
+                     producto existe, el stock cambia únicamente por movimientos
+                     o por altas de unidades individuales — ver
+                     UpdateInitialStockVisibility. -->
+                <TextBlock x:Name="InitialStockLabel" Margin="0,0,0,4" />
+                <TextBox x:Name="InitialStockTextBox" Text="0" Margin="0,0,0,2" />
+                <TextBlock x:Name="InitialStockHintText" FontSize="10" Foreground="Gray" TextWrapping="Wrap" Margin="0,0,0,12" />
+
+                <Grid Margin="0,0,0,12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="8" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="8" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+
+                    <StackPanel Grid.Column="0">
+                        <TextBlock Text="{Binding Source={x:Static loc:Strings.Instance}, Path=ProductDialogMinStockLabel}" Margin="0,0,0,4" />
+                        <TextBox x:Name="MinStockTextBox" Text="0" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="2">
+                        <TextBlock Text="{Binding Source={x:Static loc:Strings.Instance}, Path=ProductDialogRecommendedStockLabel}" Margin="0,0,0,4" />
+                        <TextBox x:Name="RecommendedStockTextBox" Text="0" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="4">
+                        <TextBlock Text="{Binding Source={x:Static loc:Strings.Instance}, Path=ProductDialogMaxStockLabel}" Margin="0,0,0,4" />
+                        <TextBox x:Name="MaxStockTextBox" Text="0" />
+                    </StackPanel>
+                </Grid>
+
+                <TextBlock Text="{Binding Source={x:Static loc:Strings.Instance}, Path=ProductDialogPriceLabel}" Margin="0,0,0,4" />
+                <TextBox x:Name="PriceTextBox" Text="0" Margin="0,0,0,12" />
+
+                <Grid Margin="0,0,0,12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="12" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+
+                    <StackPanel Grid.Column="0">
+                        <TextBlock Text="{Binding Source={x:Static loc:Strings.Instance}, Path=ProductDialogBrandLabel}" Margin="0,0,0,4" />
+                        <TextBox x:Name="BrandTextBox" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="2">
+                        <TextBlock Text="{Binding Source={x:Static loc:Strings.Instance}, Path=ProductDialogModelLabel}" Margin="0,0,0,4" />
+                        <TextBox x:Name="ModelTextBox" />
+                    </StackPanel>
+                </Grid>
+
+                <TextBlock Text="{Binding Source={x:Static loc:Strings.Instance}, Path=ProductDialogLocationLabel}" Margin="0,0,0,4" />
+                <TextBox x:Name="LocationTextBox" Margin="0,0,0,12" />
+
+                <CheckBox x:Name="HasExpirationCheckBox" Content="{Binding Source={x:Static loc:Strings.Instance}, Path=ProductDialogHasExpirationCheckbox}" Checked="OnHasExpirationChanged" Unchecked="OnHasExpirationChanged" Margin="0,0,0,4" />
+                <DatePicker x:Name="ExpirationDatePicker" IsEnabled="False" Margin="0,0,0,12" />
+
+            </StackPanel>
+        </ScrollViewer>
+
+        <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,16,0,0">
+            <TextBlock x:Name="ErrorTextBlock"
+                       Foreground="Red"
+                       TextWrapping="Wrap"
+                       MaxWidth="300"
+                       VerticalAlignment="Center"
+                       Margin="0,0,12,0" />
+            <Button Content="{Binding Source={x:Static loc:Strings.Instance}, Path=CommonCancel}" Width="90" Margin="0,0,8,0" Click="OnCancelClick" />
+            <Button Content="{Binding Source={x:Static loc:Strings.Instance}, Path=CommonSave}" Width="90" IsDefault="True" Click="OnSaveClick" />
+        </StackPanel>
+    </Grid>
+</Window>

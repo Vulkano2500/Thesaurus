@@ -1,0 +1,57 @@
+﻿# Compilaciones
+[Bb]in/
+[Oo]bj/
+publish/
+artifacts/
+[Dd]ebug/
+[Rr]elease/
+
+# Entornos de desarrollo
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+*.userprefs
+*.csproj.user
+
+# Dependencias
+packages/
+node_modules/
+
+# Bases de datos
+*.db
+*.sqlite
+*.sqlite3
+*.db-shm
+*.db-wal
+*.mdf
+*.ldf
+*.bak
+*.dump
+
+# Credenciales y configuraciones privadas
+.env
+.env.*
+!.env.example
+*.pfx
+*.p12
+*.pem
+*.key
+secrets.json
+appsettings.Local.json
+appsettings.Production.json
+appsettings.Development.json
+
+# Registros y archivos temporales
+*.log
+logs/
+temp/
+tmp/
+TestResults/
+coverage/
+
+# Sistema operativo
+Thumbs.db
+Desktop.ini
+.DS_Store

@@ -1,0 +1,45 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- Mismo acento que Theme.Light.xaml a propósito — ver el comentario ahí. -->
+    <SolidColorBrush x:Key="Brush.Accent" Color="#041B63" />
+    <SolidColorBrush x:Key="Brush.AccentText" Color="#FFFFFF" />
+
+    <SolidColorBrush x:Key="Brush.Background" Color="#111827" />
+    <SolidColorBrush x:Key="Brush.CardBackground" Color="#1F2937" />
+
+    <SolidColorBrush x:Key="Brush.Text" Color="#F3F4F6" />
+    <SolidColorBrush x:Key="Brush.TextMuted" Color="#9CA3AF" />
+    <SolidColorBrush x:Key="Brush.Border" Color="#374151" />
+
+    <SolidColorBrush x:Key="Brush.Danger" Color="#F87171" />
+    <SolidColorBrush x:Key="Brush.Success" Color="#34D399" />
+
+    <!-- Ver el comentario de estos mismos tokens en Theme.Light.xaml. -->
+    <SolidColorBrush x:Key="Brush.Hover" Color="#FFFFFF" Opacity="0.06" />
+    <SolidColorBrush x:Key="Brush.HoverOnAccent" Color="#FFFFFF" Opacity="0.10" />
+    <SolidColorBrush x:Key="Brush.Selected" Color="#FFFFFF" Opacity="0.16" />
+    <SolidColorBrush x:Key="Brush.Warning" Color="#FBBF24" />
+    <SolidColorBrush x:Key="Brush.Disabled" Color="#6B7280" />
+    <SolidColorBrush x:Key="Brush.InputBackground" Color="#1F2937" />
+    <SolidColorBrush x:Key="Brush.InputBorderFocus" Color="#5B7FDB" />
+    <SolidColorBrush x:Key="Brush.RowHover" Color="#FFFFFF" Opacity="0.04" />
+
+    <!-- Design System (rediseño global) — ver el comentario de estos tokens
+         en Theme.Light.xaml. En oscuro, Hover/Pressed van hacia un azul más
+         CLARO (no más oscuro) para seguir siendo distinguibles sobre el
+         fondo oscuro; selección usa el mismo acento pero más translúcido y
+         con texto claro. -->
+    <SolidColorBrush x:Key="Brush.AccentHover" Color="#5B7FDB" />
+    <SolidColorBrush x:Key="Brush.AccentPressed" Color="#7C9AE6" />
+    <SolidColorBrush x:Key="Brush.SelectionBackground" Color="#5B7FDB" Opacity="0.20" />
+    <SolidColorBrush x:Key="Brush.SelectionForeground" Color="#F3F4F6" />
+
+    <!-- Ver el comentario de estos mismos tokens en Theme.Light.xaml. Colores
+         base más claros (los mismos que Brush.Danger/Success/Warning en este
+         tema) para que el tinte siga siendo visible sobre fondo oscuro. -->
+    <SolidColorBrush x:Key="Brush.DangerBg" Color="#F87171" Opacity="0.18" />
+    <SolidColorBrush x:Key="Brush.SuccessBg" Color="#34D399" Opacity="0.18" />
+    <SolidColorBrush x:Key="Brush.WarningBg" Color="#FBBF24" Opacity="0.18" />
+
+</ResourceDictionary>
